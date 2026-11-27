@@ -182,7 +182,7 @@ Other levers:
 
 ### Exercise 1.2 (15 min, built in)
 
-Participants rewrite 3 weak prompts from the exercise sheet, test them, and compare the number of actions and the quality of the result. Debrief: have the best prompt in the room read aloud.
+Participants read a worked example (`Add tests.` rewritten, which exposes a real bug: `parse_amount('1 234,50')` returns `None`), read 2 more weak prompts with their ready-made rewritten versions (participants do not know the project yet, so they are not asked to write prompts from scratch), then test **one** of them both ways, resetting with `/clear` + `!git checkout .` + `!git clean -fd` between runs, and note the number of actions and whether the result was the one wanted. Debrief: have the best prompt in the room read aloud.
 
 ---
 
@@ -237,10 +237,11 @@ Show [`.claude/rules/dbt.md`](../.claude/rules/dbt.md): thanks to `paths:`, thes
 ## 3:00 — Exercise 1.3: write the project's `CLAUDE.md` (30 min)
 
 1. `/init` generates a first version from the code.
-2. Participants critique and enrich it with the **business pitfalls** they have discovered (or find by questioning Claude about the data).
-3. Test: `/clear`, then a trick question ("how is the amount in euros calculated?") to check that the context is used.
+2. Participants compare it with the ready-made `CLAUDE.md` printed in the exercise sheet and spot the **business pitfalls** `/init` missed, checking one against the data.
+3. They replace their file with the ready-made one, then test: `/clear`, then "how should I join payments to orders?" to check that the context is used.
+4. They create the example `CLAUDE.local.md` and check that Git ignores it.
 
-Reference solution: [`solutions/CLAUDE.md`](../solutions/CLAUDE.md). **Do not show it before the end**: the point is to see that `/init` does not find the business pitfalls on its own.
+The ready-made file in the sheet is the English version of [`solutions/CLAUDE.md`](../solutions/CLAUDE.md). The point is not to write it from scratch, but to see that `/init` does not find the business pitfalls on its own.
 The pitfalls listed in the solution are exactly the bugs hunted in half-day 3: this is intentional, and we will come back to it.
 
 ---

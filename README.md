@@ -52,8 +52,48 @@ python -m retail_pipeline.pipeline
 cd dbt_project && DBT_PROFILES_DIR=. dbt build ; cd ..
 ```
 
+On **Windows PowerShell**, steps 2 and 3 are (one command per line, no `&&`):
+
+```powershell
+git clone https://github.com/keyrus-formation/keyrus-claude-code-training
+cd keyrus-claude-code-training
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass   # allows Activate.ps1 in this window only
+.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+Copy-Item .env.example .env
+python scripts/generate_data.py
+python -m retail_pipeline.pipeline
+cd dbt_project; $env:DBT_PROFILES_DIR = "."; dbt build; cd ..
+```
+
+Your prompt then starts with `(.venv)`. In every new PowerShell window, re-run the `Set-ExecutionPolicy` and `Activate.ps1` lines.
+If your IT policy still blocks activation, skip those two lines and prefix commands with `.venv\Scripts\`, e.g. `.venv\Scripts\python.exe -m pip install -e ".[dev]"`.
+
 `dbt build` must finish with **1 failing test** (`unique_fct_orders_order_id`): this is expected,
 it is the subject of an exercise. Useful tools: `jq` (used by the hooks), `uv` (dbt MCP server), `gh`.
+
+### What the settings and data steps do
+
+These three lines prepare the project's settings file, then create the sample data and load it into a local database.
+
+**1. `cp .env.example .env`** (PowerShell: `Copy-Item .env.example .env`)
+
+- This copies the template file `.env.example` to a new file named `.env`.
+- `.env` holds your personal settings, mainly Snowflake credentials. The template is committed to Git, while your own `.env` stays private, and the training's hooks block Claude from reading it.
+- If you aren't using Snowflake, you can leave it as it is.
+- The Python code doesn't load `.env` by itself. It reads the Snowflake settings from environment variables, so this file only matters for the optional Snowflake part.
+
+**2. `python scripts/generate_data.py`**
+
+- This creates the fictional RetailCo data as CSV files in `data/raw/`: customers, orders, order lines, payments and products.
+- The data is deliberately imperfect. It has duplicates, French-style amounts (`1 234,50`), missing values, future dates and negative amounts. That is the material for the data-quality and debugging exercises.
+
+**3. `python -m retail_pipeline.pipeline`**
+
+- This runs the project's Python pipeline: read the CSVs, then clean them, then run quality checks, then load them into a local DuckDB database file (`data/retail.duckdb`).
+- `-m` means "run this Python module". It works because the earlier `pip install -e` step made the package available.
+- After this step, dbt has a database to build its models on, which is the next line of the README.
 
 ## Structure
 

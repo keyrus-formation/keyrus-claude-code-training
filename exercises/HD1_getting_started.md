@@ -23,29 +23,144 @@ To note for the debrief: one thing that surprised you, one thing that worries yo
 
 ## Exercise 1.2 — Rewriting prompts (15 min)
 
-Rewrite each prompt using the **Context → Goal → Constraints → Verification** framework, test both versions (with `/clear` between each) and compare the number of actions and the result.
+**Goal:** see for yourself that a precise prompt gets the right result the first time, and a vague one does not.
 
-| Weak prompt | Your version |
+A good prompt has four parts: **Context** (where to look) → **Goal** (what result) → **Constraints** (what must not change) → **Verification** (how Claude proves it is done).
+
+### Worked example (read it, 2 min)
+
+**Weak prompt:** `Add tests.`
+
+**Rewritten:**
+
+> In `@src/retail_pipeline/transform.py`, `parse_amount` is only tested for dot decimals, comma decimals and empty strings (see `tests/test_transform.py`).
+> Add pytest cases for a thousands separator (`'1 234,50'` → `1234.5`), a negative amount (`'-12,50'` → `-12.5`) and non-numeric text (`'abc'` → `None`).
+> Do not modify `transform.py`.
+> Run `pytest -q` and list which new tests fail. Do not fix them.
+
+| Part | In the rewritten prompt |
 | --- | --- |
-| "Add tests." | |
-| "The pipeline is slow, optimise it." | |
-| "Make a dbt model for sales by product." | |
+| Context | the file, the function, the existing tests |
+| Goal | three specific new test cases, with expected values |
+| Constraints | do not modify `transform.py` |
+| Verification | run `pytest -q`, report the failures |
 
-Do not commit anything: `git checkout .` to undo after the exercise (or `Esc` ×2 → rewind).
+**What you would observe:** with `Add tests.`, Claude picks something to test on its own, and you cannot tell whether it matters. With the rewritten prompt, it writes exactly the three tests and runs them: two pass, and the **thousands-separator test fails**, because today `parse_amount('1 234,50')` returns `None` instead of `1234.5`. Three lines of prompt found a real bug that silently drops amounts. Keep it for half-day 3, do not fix it.
+
+### Your turn
+
+**1. Read the two rewritten prompts below (3 min).** For each one, find the four parts: context, goal, constraints, verification.
+
+**Prompt A — weak:** `The pipeline is slow, optimise it.`
+
+**Prompt A — rewritten:**
+
+> `rapport()` in `@src/retail_pipeline/legacy_report.py` computes monthly revenue per product category, but it is very slow: it loops over about 50,000 order lines with `iterrows()`.
+> First run it once on `data/raw`, time it, and save its result to `exports/report_before.csv`.
+> Then rewrite it with vectorised pandas (merges and `groupby`), with no new dependency and the same function signature.
+> The output must be identical: same columns (`mois`, `categorie`, `ca`), same rows, same values, including how duplicate orders are handled today (the first matching order wins).
+> Prove it: time the new version and compare its output with `exports/report_before.csv` using `pandas.testing.assert_frame_equal`.
+
+**Prompt B — weak:** `Make a dbt model for sales by product.`
+
+**Prompt B — rewritten:**
+
+> Create a dbt mart `dbt_project/models/marts/fct_sales_by_product.sql` with one row per month and product: `month`, `product_id`, `category`, `quantity`, `revenue` (quantity × unit price).
+> Use `ref('stg_orders')`, which is already deduplicated, and exclude cancelled orders. There is no staging model for `order_lines` and `products` yet: create `stg_order_lines` and `stg_products`, following the existing `stg_*` models.
+> Follow `@.claude/rules/dbt.md`: declare the grain in the model's description, add a `sales_key` column (month + product) with `unique` and `not_null` tests, and keep the SQL portable across DuckDB and Snowflake.
+> Run `cd dbt_project && DBT_PROFILES_DIR=. dbt build --select +fct_sales_by_product` until it passes.
+
+**2. Test one of them, both ways (8 min).** Pick **prompt A or prompt B**, then:
+
+| Step | What you type in `claude` |
+| --- | --- |
+| a. Run the weak prompt | the weak prompt, exactly as written (press `Esc` if it runs for more than 3 minutes) |
+| b. Note the result | count the actions (the `Read`, `Edit`, `Bash`… lines on screen); did it do what you wanted? yes / partly / no |
+| c. Reset | `/clear` (Claude forgets the conversation), then `!git checkout .` and `!git clean -fd` (undo the file changes and new files) |
+| d. Run the rewritten prompt | copy-paste the rewritten version from above |
+| e. Note the result | same two notes as in step b |
+| f. Reset again | `!git checkout .` and `!git clean -fd` |
+
+Fill in:
+
+| | Weak prompt | Rewritten prompt |
+| --- | --- | --- |
+| Number of actions | | |
+| Did what I wanted? | | |
+
+Do not commit anything. Note for the debrief: the rewritten prompt may take **more** actions (Claude checks its work), but the result should be the right one the first time.
+
+🚀 Going further: write your own four-part prompt for something you would ask Claude on a real assignment.
 
 ---
 
 ## Exercise 1.3 — Write the project's `CLAUDE.md` (30 min)
 
-1. Run `/init` and read the generated `CLAUDE.md`.
-2. Question Claude about the **data** (not the code) to find what `/init` could not guess, for example:
-   - "What amount formats are found in `data/raw/orders.csv`? Give counts, not rows."
-   - "Can an `order_id` appear several times in `orders.csv`? Why?"
-   - "What is the maximum number of payments per order?"
-   - "What does `FX_TO_EUR` mean in `config.py`?"
-3. Add to `CLAUDE.md` a **"Business pitfalls"** section and a **"Security"** section. Stay under 80 lines.
-4. Test: `/clear`, then "how should I join payments to orders?". Does the answer use your `CLAUDE.md`?
-5. Create a `CLAUDE.local.md` with a personal preference (e.g. "answer in French, be concise") and check that it is indeed ignored by Git.
+**Goal:** see that `/init` describes the code but misses the business pitfalls, and that a short `CLAUDE.md` fixes that for every future session.
+
+### Steps
+
+1. **Generate (5 min).** Run `/init`, then read the `CLAUDE.md` it created at the repository root.
+2. **Compare (10 min).** Read the ready-made `CLAUDE.md` below. Which items in its **"Business pitfalls"** section did `/init` miss? Check one of them against the data yourself, for example:
+   - "How many amounts in `data/raw/orders.csv` use the French format `1 234,50`? Give counts, not rows."
+   - "Can an `order_id` appear several times in `orders.csv`? How many times at most?"
+3. **Replace (2 min).** Replace the content of your `CLAUDE.md` with the ready-made version below (keep anything useful `/init` found).
+4. **Test (8 min).** Type `/clear`, then ask: `how should I join payments to orders?`. The answer should say to aggregate `payments` per `order_id` first: that comes from your `CLAUDE.md`.
+5. **Personal file (5 min).** Create `CLAUDE.local.md` with the example below, then run `!git status`: the file must **not** appear, because it is in `.gitignore`.
+
+### Ready-made `CLAUDE.md` (team file, committed)
+
+```markdown
+# RetailCo — data pipeline (Python + dbt, DuckDB in dev / Snowflake in test)
+
+Keyrus training project. Fictional sales data of a retailer (customers, orders, payments, products).
+
+## Commands
+- Install: `pip install -e ".[dev]"`
+- Python tests: `pytest -q` — lint: `ruff check src tests`
+- Reload the local warehouse: `python scripts/generate_data.py && python -m retail_pipeline.pipeline`
+- dbt: `cd dbt_project && DBT_PROFILES_DIR=. dbt build --select <model>+` (DuckDB target by default)
+- Snowflake: add `--target snowflake`, **only after explicit approval**
+
+## Architecture
+- `src/retail_pipeline/`: extract (raw CSV, all text) → transform → quality → load (DuckDB/Snowflake)
+- `dbt_project/models/staging` (views: typing + deduplication) → `marts` (tables: business logic)
+- The "official" transformations live in dbt; Python is for ingestion and checks.
+
+## Business pitfalls (IMPORTANT)
+- Source amounts come in two formats: `1234.50` and French `1 234,50` (space = thousands separator).
+- `orders.csv` holds several versions of the same order (change data capture): keep the latest (`updated_at` max).
+- An order can have 2 payments (card + voucher): aggregate `payments` by `order_id` before any join.
+- Orders are in EUR, USD or CHF. `FX_TO_EUR[currency]` = value of one unit in EUR: amount_eur = amount × rate.
+- Future dates and negative amounts exist in the source: flag them, never delete them silently.
+
+## Conventions
+- Every bug fix = a regression test that fails before the fix.
+- dbt models: grain in the description, `unique` + `not_null` on the key, portable SQL via `macros/`.
+- Python: type hints, docstrings, no `iterrows`, `logging` rather than `print`.
+- Commits: `type(scope): message` (feat, fix, refactor, test, docs).
+
+## Security
+- Never read `.env` or display credentials. Never modify `data/raw/`.
+- Show only aggregates, or at most 20 rows of customer data.
+
+## Compaction
+On /compact, keep: modified files, test commands and their last result, decisions taken.
+```
+
+Every pitfall above is real in this dataset: 6,280 of the 21,000 order rows use the French amount format, the 21,000 rows hold only 20,000 distinct orders, some orders have 2 payments, and the source has 93 future order dates and 229 negative amounts.
+
+### Ready-made `CLAUDE.local.md` (personal file, never committed)
+
+```markdown
+# My preferences (this project only)
+
+- Be concise: answer in bullet points, no long introductions.
+- Before editing more than 2 files, show me the plan and wait for my go.
+- I am new to dbt: when you write a dbt model, explain each CTE in one line.
+```
+
+`CLAUDE.md` is shared with the whole team; `CLAUDE.local.md` is only for you. Both are loaded together at the start of every session.
 
 ---
 
@@ -53,8 +168,39 @@ Do not commit anything: `git checkout .` to undo after the exercise (or `Esc` ×
 
 Feature: add to the pipeline a `--since YYYY-MM-DD` option that loads only orders placed on or after that date.
 
-1. Switch to Plan Mode (`Shift+Tab`).
-2. Ask for a plan: impacted files, tests to write, edge cases (invalid date, future date, format).
-3. **Have your neighbour approve the plan** and amend it at least once.
-4. Leave Plan Mode and have it implemented, tests included. Verify with `pytest -q`.
-5. Review the diff (`git diff`). Was everything that changed foreseen in the plan?
+**Goal:** see that Claude explores and plans **without touching any file**, and that you catch design questions before any code is written.
+
+### Steps
+
+1. **Switch to Plan Mode.** Press `Shift+Tab` until the status line shows **plan mode**.
+2. **Ask for the plan.** Copy-paste this prompt:
+
+   > I want to add a `--since YYYY-MM-DD` option to the pipeline (`python -m retail_pipeline.pipeline`), so that it loads only the orders placed on or after that date (column `order_ts` in `orders.csv`).
+   > Read `@src/retail_pipeline/pipeline.py`, `@src/retail_pipeline/extract.py` and `@src/retail_pipeline/load.py` first, and do not modify anything yet.
+   > Then give me a step-by-step plan with:
+   > - the files and functions you will change;
+   > - what happens to `order_lines` and `payments` when an order is filtered out;
+   > - the edge cases: no `--since` given (behaviour unchanged), invalid date (`2025-13-45`, `yesterday`), future date;
+   > - the pytest tests you will add, each with its expected result;
+   > - the command that proves it works.
+
+3. **Have your neighbour review the plan (3 min).** They must ask for **at least one change**. If you need an idea, use one of these:
+   - "Also drop the `order_lines` and `payments` rows of the filtered-out orders, so the tables stay consistent."
+   - "An invalid date must stop the pipeline with a clear error message, not be ignored."
+   - "Log how many orders were kept and how many were filtered out."
+
+   Type the change in the chat. Claude updates the plan, still without touching any file.
+4. **Implement.** Approve the plan (Claude offers to leave Plan Mode), then let it implement, tests included. Check with `pytest -q`.
+5. **Review.** Run `!git diff`. Was everything that changed announced in the plan? Anything extra?
+
+### What a good plan looks like
+
+- `pipeline.py`: a new `--since` argument (parsed as a date, error if invalid), passed to `run()`.
+- `run()`: filters `orders` on `order_ts`, then keeps only the `order_lines` and `payments` of the remaining orders, before loading.
+- Without `--since`, nothing changes.
+- Tests: no option → all orders; `--since` in the middle of the range → only later orders; invalid date → error; future date → a warning.
+- Proof: `pytest -q`, then `python -m retail_pipeline.pipeline --since 2025-06-01`, which should keep 15,744 of the 21,000 order rows.
+
+Trap worth spotting: a future date does **not** give 0 orders here, because the source contains anomalous orders dated in the future (up to 2031). A good plan asks what to do with them instead of assuming.
+
+When you are done: `!git checkout .` and `!git clean -fd`, so half-day 2 starts from a clean state.
