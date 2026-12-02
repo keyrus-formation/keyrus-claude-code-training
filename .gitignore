@@ -17,3 +17,6 @@ __pycache__/
 dbt_project/.user.yml
 exports/
 reports/
+
+# Office lock files
+~$*
