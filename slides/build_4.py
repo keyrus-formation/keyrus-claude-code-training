@@ -259,14 +259,14 @@ add_cards(s, [("Thresholds", "VIP 60 days; cancelled orders excluded"),
           icons=["gauge", "settings", "network", "lock"], family="yellow")
 
 s = slide("yellow", "Presentations: 3 pairs, 5 minutes each", "PRESENTATIONS - 20 min",
-          "Three pairs, 5 minutes each. Debrief: compare the definitions chosen. Differences in figures almost always come from different assumptions, not bugs. REFERENCE RESULT (solution, as_of_date = 2026-09-01): 665 at-risk customers out of 2,000 (291 VIP, 202 B2B, 172 B2C); 641 exported, 24 excluded for lack of an email. A gap of a few dozen usually comes from a different assumption (statuses, 365-day boundary).")
+          "Three pairs, 5 minutes each. Debrief: compare the definitions chosen. Differences in figures almost always come from different assumptions, not bugs. REFERENCE RESULT (solution, as_of_date = 2026-09-01): 525 at-risk customers out of 2,000 (199 VIP, 152 B2B, 174 B2C); 499 exported, 26 excluded for lack of an email. A gap of a few dozen usually comes from a different assumption (statuses, 365-day boundary).")
 add_flow(s, [("Initial plan", "Decided before coding"), ("What worked", "What Claude did well"),
              ("Corrections", "What you had to fix"), ("Session cost", "Readout from /usage")],
          icons=["target", "check-circle", "settings", "gauge"], family="yellow")
 
-s = slide("yellow", "Debrief: different numbers, different assumptions", "665 at-risk customers out of 2,000 in the reference solution",
-          "Reference result (solution, as_of_date = 2026-09-01): 665 at-risk customers out of 2,000 (291 VIP, 202 B2B, 172 B2C); 641 exported, 24 excluded for lack of an email. A gap of a few dozen usually comes from a different assumption (statuses, 365-day boundary). Do not share these figures before the pairs have presented.")
-add_chart(s, "donut", ["VIP", "B2B", "B2C"], [("At-risk customers", [291, 202, 172])], family="yellow")
+s = slide("yellow", "Debrief: different numbers, different assumptions", "525 at-risk customers out of 2,000 in the reference solution",
+          "Reference result (solution, as_of_date = 2026-09-01): 525 at-risk customers out of 2,000 (199 VIP, 152 B2B, 174 B2C); 499 exported, 26 excluded for lack of an email. A gap of a few dozen usually comes from a different assumption (statuses, 365-day boundary). Do not share these figures before the pairs have presented.")
+add_chart(s, "donut", ["VIP", "B2B", "B2C"], [("At-risk customers", [199, 152, 174])], family="yellow")
 
 # ===== Recap (blue)
 s = slide("blue", "Half-day 4 in four messages", "What to remember from this session",

@@ -15,7 +15,7 @@
 | 2:10 | 25 min | 6.1 Extending Claude Code: the toolbox | Talk |
 | 2:35 | 25 min | 6.2 MCP and connections to Data tools | Demo + **Exercise 3.3** |
 | 3:00 | 40 min | 6.3 Skills, hooks, automation + **Exercise 3.4** | Demo + hands-on |
-| 3:40 | 20 min | Wrap-up and preparation for HD4 | Discussion |
+| 3:40 | 20 min | Quiz, wrap-up and preparation for HD4 | Individual + discussion |
 
 ---
 
@@ -211,7 +211,9 @@ Choose one: write a `/explain-model <model>` skill that documents a dbt model (g
 
 ---
 
-## 3:40 — Wrap-up (20 min)
+## 3:40 — Quiz and wrap-up (20 min)
+
+**Quiz (6 min)**: the 8 questions at the end of the exercise sheet, answered individually. Then give the answers ([solutions/quiz-answers.md](../solutions/quiz-answers.md)) and use the most-missed question to open the wrap-up.
 
 1. Test first, business edge cases, review the diff.
 2. Data is tested on every load, code on every change.

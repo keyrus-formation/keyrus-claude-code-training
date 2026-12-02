@@ -43,6 +43,39 @@ def fr_amount(x: float) -> str:
     return s.replace(",", " ").replace(".", ",")
 
 
+HORIZON_DAYS = 600  # orders span 2025-01-01 + 600 days
+
+
+def order_schedule(customers: list[dict], n_orders: int, base: datetime,
+                   rng: random.Random) -> list[tuple[str, datetime]]:
+    """Draw (customer_id, timestamp) for every order from customer lifecycles.
+
+    Each customer has their own order rate, starts after signup, and some churn:
+    they order less and less over ~90 days, then stop. This is what makes churn
+    predictable from history (data-science track). Uses its own RNG so that every
+    other random draw of the generator, and therefore every planted anomaly, is unchanged.
+    """
+    churn_prob = {"VIP": 0.15, "B2B": 0.30, "B2C": 0.40}
+    weights, cells = [], []
+    for c in customers:
+        rate = rng.gammavariate(2.0, 1.0)
+        if c["segment"] == "VIP":
+            rate *= 1.5
+        start = max(0, (date.fromisoformat(c["signup_date"]) - base.date()).days)
+        end = rng.randint(start + 60, HORIZON_DAYS + 120) if rng.random() < churn_prob[c["segment"]] \
+            else HORIZON_DAYS + 1000
+        for d in range(start, HORIZON_DAYS):
+            if d >= end:
+                break
+            # decline over the 90 days before churn: activity falls to 20%
+            decay = 0.2 + 0.8 * min(1.0, (end - d) / 90)
+            cells.append((c["customer_id"], d))
+            weights.append(rate * decay)
+    picks = rng.choices(cells, weights=weights, k=n_orders)
+    return [(cid, base + timedelta(days=d, minutes=rng.randint(0, 60 * 24 - 1)))
+            for cid, d in picks]
+
+
 def main(seed: int, n_customers: int, n_orders: int) -> None:
     rng = random.Random(seed)
     RAW_DIR.mkdir(parents=True, exist_ok=True)
@@ -91,10 +124,14 @@ def main(seed: int, n_customers: int, n_orders: int) -> None:
     order_lines = []
     payments = []
     base = datetime(2025, 1, 1)
+    schedule = order_schedule(customers[:n_customers], n_orders, base, random.Random(seed + 1000))
     for i in range(1, n_orders + 1):
         oid = f"O{i:06d}"
-        cust = rng.choice(customers[:n_customers])["customer_id"]
-        ts = base + timedelta(minutes=rng.randint(0, 60 * 24 * 600))
+        # These two draws are kept (and overridden) so the main RNG sequence, and with it
+        # every planted anomaly, stays identical to the original generator.
+        rng.choice(customers[:n_customers])
+        rng.randint(0, 60 * 24 * HORIZON_DAYS)
+        cust, ts = schedule[i - 1]
         currency = rng.choice(CURRENCIES)
         status = rng.choices(["delivered", "shipped", "cancelled", "returned"],
                              weights=[70, 15, 10, 5])[0]

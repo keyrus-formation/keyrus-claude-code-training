@@ -16,7 +16,7 @@
 | 2:10 | 50 min | **Exercise 2.2** — Migrate a Snowflake query to a dbt model | Pairs |
 | 3:00 | 15 min | 4.2 Optimise existing code | Demo |
 | 3:15 | 35 min | **Exercise 2.3** — Optimise the legacy report | Individual |
-| 3:50 | 10 min | Wrap-up and HD3 preparation | Discussion |
+| 3:50 | 10 min | Quiz, wrap-up and HD3 preparation | Individual + discussion |
 
 ---
 
@@ -167,7 +167,9 @@ Goal: under one second, **strictly identical** result, typed and tested code.
 
 ---
 
-## 3:50 — Wrap-up (10 min)
+## 3:50 — Quiz and wrap-up (10 min)
+
+**Quiz (6 min)**: the 8 questions at the end of the exercise sheet, answered individually. Then give the answers ([solutions/quiz-answers.md](../solutions/quiz-answers.md)) and use the most-missed question to open the wrap-up.
 
 1. Explore before producing, ask for sources to be cited, verify.
 2. Grain, dialect and verification criterion in every code request.

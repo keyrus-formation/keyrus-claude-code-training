@@ -66,3 +66,57 @@ Choose one:
 **B. A `Stop` hook** in `.claude/settings.json` that runs `pytest -q` at the end of each Claude response and, on failure, sends the failing tests back to it (exit code 2). Beware of infinite loops: what happens if the tests stay red? (The JSON received by the hook contains `stop_hook_active`.)
 
 **C. A non-interactive script** `scripts/nightly_quality.sh` that calls `claude -p` in `dontAsk` mode with a tool allowlist to produce `reports/qualite.md` (a French file name from the sample project, kept as-is).
+
+---
+
+## Quiz — Half-day 3 (8 questions, 6 min)
+
+One answer per question. The trainer gives the answers at the end.
+
+1. The team has two rules: (1) never run `DROP TABLE` on the warehouse; (2) prefer descriptive CTE names in dbt. Where should each rule live?
+   A) Rule 1 in a hook that blocks the command; rule 2 in `CLAUDE.md`.
+   B) Both in hooks, so all rules are enforced the same way.
+   C) Both in `CLAUDE.md`, since Claude reads it at the start of every session.
+   D) Rule 1 in `CLAUDE.md`, in capitals; rule 2 in a hook.
+
+2. Claude must never delete files under `data/raw/`. Despite `CLAUDE.md`, it occasionally runs `rm` on a raw CSV. Which control **guarantees** the rule?
+   A) A `PreToolUse` hook on Bash that blocks any `rm` targeting `data/raw/`.
+   B) A `PostToolUse` hook that detects the deletion and restores the file from Git.
+   C) A stronger `CLAUDE.md` rule, in capitals.
+   D) A `Stop` hook that lists deleted files at the end of the session.
+
+3. After every Python file Claude writes, the team wants `ruff` to run and any errors to be sent back to Claude so it fixes them. Which hook setup fits?
+   A) A `SessionStart` hook that runs `ruff` on the whole repository.
+   B) A line in `CLAUDE.md` asking Claude to run `ruff` after edits.
+   C) A `PreToolUse` hook on Edit and Write that runs `ruff` before the change is applied.
+   D) A `PostToolUse` hook on Edit and Write that runs `ruff` and returns the errors to Claude.
+
+4. The team skill `/data-quality-audit` prints thousands of lines. After running it, the main session's context is nearly full. What should you change in the skill?
+   A) Ask users to run `/clear` after the skill.
+   B) Add `disable-model-invocation: true`, so it runs only when typed explicitly.
+   C) Add `context: fork`, so it runs in a subagent and only its summary comes back.
+   D) Move the skill from `.claude/skills/` to `~/.claude/skills/`.
+
+5. The team builds a `dbt-model` skill that every consultant should use, and changes to it should be reviewed like code. Where should it live?
+   A) In a shared drive folder linked from `CLAUDE.md`.
+   B) In each consultant's `~/.claude/skills/dbt-model/`, installed by an onboarding script.
+   C) In the repository's `.claude/skills/dbt-model/SKILL.md`, committed to Git.
+   D) Pasted into the prompt of every session.
+
+6. Two Snowflake MCP servers are connected, one for dev and one for production. Both expose a tool called `query_db`, and Claude sometimes queries production when asked about dev. What is the best fix?
+   A) Ask everyone to always type "DEV" in capitals.
+   B) Make the tools distinguishable (names, environment in the descriptions) and add a routing rule.
+   C) Force every request to use the dev tool.
+   D) Disconnect the production server and reconnect it only when someone needs it.
+
+7. Exploring the repository, a main session spawns a subagent for every task, even to rename one variable in one file. Latency and cost have tripled. What rule should it follow?
+   A) Never delegate edits; subagents should only read.
+   B) Delegate only when the user explicitly asks for a subagent.
+   C) Always delegate, since every subagent starts with a clean context.
+   D) Delegate work that is large or needs focus or isolation; do trivial, single-file work directly.
+
+8. `parse_amount` handles 96% of the amounts correctly overall, so the team wants to stop checking the pipeline's output. But on French-format amounts (`1 234,50`), which are about 30% of the rows, it does far worse. What should they do?
+   A) Measure quality per amount format, and keep checking the weak format.
+   B) Stop checking now and improve the function later.
+   C) Raise the overall target to 98% and wait.
+   D) Stop checking, since 96% is above the team's 95% target.

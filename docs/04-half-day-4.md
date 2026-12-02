@@ -189,8 +189,8 @@ See [annexes/evaluation.md](annexes/evaluation.md). Solution: [`solutions/dbt_pr
 
 ### Trainer notes
 
-- Reference result (solution, `as_of_date = 2026-09-01`): **665 at-risk customers** out of 2,000 (291 VIP, 202 B2B, 172 B2C);
-  **641 exported**, 24 being excluded for lack of an email. A gap of a few dozen usually comes from a different assumption (statuses, 365-day boundary).
+- Reference result (solution, `as_of_date = 2026-09-01`): **525 at-risk customers** out of 2,000 (199 VIP, 152 B2B, 174 B2C);
+  **499 exported**, 26 being excluded for lack of an email. A gap of a few dozen usually comes from a different assumption (statuses, 365-day boundary).
 - Walk around the pairs at milestone 2: **refuse a plan without tests or an explicit grain**.
 - Frequent pitfalls: forgetting the VIP threshold; counting cancelled orders; using `current_date` (non-reproducible result); joining the uncorrected `fct_orders` (fan-out); exporting the email in clear text "just to test"; hashing without normalization (case, spaces); future dates that yield a negative `days_since_last_order`.
 - If a pair finishes early: make the model incremental, or add a scheduled GitHub Action that produces the export.
@@ -204,6 +204,7 @@ Debrief: compare the definitions chosen (differences in figures almost always co
 
 ## 3:50 — Closing (10 min)
 
-- 10-question quiz ([annexes/evaluation.md](annexes/evaluation.md));
+- half-day 4 quiz: the 8 questions at the end of the exercise sheet (6 min), answers in [solutions/quiz-answers.md](../solutions/quiz-answers.md);
+- the 10-question end-of-training quiz ([annexes/evaluation.md](annexes/evaluation.md)) is sent with the feedback survey, to answer after the session;
 - feedback survey;
 - hand over the [cheat sheet](annexes/cheat-sheet.md) and repository access (`solutions` branch open to everyone).

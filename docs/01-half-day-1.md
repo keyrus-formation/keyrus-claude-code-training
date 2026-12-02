@@ -16,7 +16,7 @@ The session start time is up to the organiser (e.g. 09:00 or 13:30); the plan be
 | 2:35 | 25 min | 2.2 Context: window, `CLAUDE.md`, memory | Talk + demo |
 | 3:00 | 30 min | **Exercise 1.3** — Write the project's `CLAUDE.md` | Practice |
 | 3:30 | 20 min | 2.3 Plan Mode and decomposition + **Exercise 1.4** | Demo + practice |
-| 3:50 | 10 min | Wrap-up, questions, preparing half-day 2 | Discussion |
+| 3:50 | 10 min | Quiz, wrap-up, preparing half-day 2 | Individual + discussion |
 
 ---
 
@@ -267,7 +267,9 @@ Add to the pipeline a `--since YYYY-MM-DD` option that loads only orders after a
 
 ---
 
-## 3:50 — Wrap-up (10 min)
+## 3:50 — Quiz and wrap-up (10 min)
+
+**Quiz (6 min)**: the 8 questions at the end of the exercise sheet, answered individually. Then give the answers ([solutions/quiz-answers.md](../solutions/quiz-answers.md)) and use the most-missed question to open the wrap-up.
 
 Have the room state the 3 ideas they retain. Complete with:
 1. the agent acts → permissions and review;
