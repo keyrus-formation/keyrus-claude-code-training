@@ -158,7 +158,14 @@ Key message: **generated documentation describes what the code does, not what it
 | **Verification** | `dbt build --select model+` | a `TestClient` test on a fixture DuckDB | AUC on a later date, next to a baseline |
 | **Small steps** | staging, then mart | the route, then its test, then the app | the dataset, then the baseline, then the model |
 
-### Stack specifics to put in `CLAUDE.md` (or in a path-scoped rule)
+### Corrected twice? Write it once in a rule file
+
+Tell it as a story (slide "Corrected twice? Write it once in a rule file"):
+1. **Without a rule**: asked for a `/customers` route, Claude writes code that runs but builds SQL with an f-string (injection) and returns `select *` (name and email out). You correct it; tomorrow, in a new session, it does it again. Claude reads the code, not the team's habits.
+2. **Write it once**: `.claude/rules/api.md`, a short markdown file whose `paths:` header lists `api.py`, `app/**` and the API tests.
+3. **Loaded by itself**: Claude Code loads the rule only when Claude works on those files, so dbt rules don't clutter the context while it edits the API. It is in Git, so the whole team gets it. `CLAUDE.md`, loaded in every session, is for what applies everywhere.
+
+Line to say: "every correction you give Claude twice belongs in a rule file: written once, loaded only where it applies, shared through Git". What each RetailCo rule file holds:
 
 | Stack | What to specify | Where in RetailCo |
 | --- | --- | --- |
