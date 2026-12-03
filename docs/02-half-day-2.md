@@ -71,8 +71,8 @@ Point out that every step comes with its query: that is "cite **and check**". Tw
 Then (5 min):
 
 ```text
-git log contains only one commit, so there is no history: from reading the code alone, what are the 3 riskiest
-areas of the project? do not modify anything.
+Ignore the git history: it tracks the training material, not this project. From reading the code alone,
+what are the 3 riskiest areas? Cite file:line. Modify nothing.
 ```
 
 Depending on the run, Claude often spots the join on payments or the deduplication. **Do not validate or correct anything now**: "we note it, and come back to it in HD3".
