@@ -22,8 +22,10 @@ The session start time is up to the organiser (e.g. 09:00 or 13:30); the plan be
 
 ## 0:00 — Welcome (15 min)
 
-Round table, one sentence each: role, usual stack (SQL/dbt/Python/Spark…), current AI usage (none / ChatGPT / Copilot / Cursor / Claude Code).
+Round table, one sentence each: role (data engineer, data scientist, developer, analyst, architect), usual stack (SQL/dbt/Spark, pandas/scikit-learn, Python APIs/front-end…), current AI usage (none / ChatGPT / Copilot / Cursor / Claude Code).
 Note the "already users" profiles on the board: they will act as reference buddies.
+
+Present the running project in one sentence per part: RetailCo has a **data pipeline** (Python + dbt → DuckDB), a **backend and front-end** (FastAPI `api.py` for the CRM, a Streamlit dashboard built in Exercise 2.3) and a **data science** part (a legacy churn score, `legacy_churn.py`, and a churn model built in half-days 2 to 4). Every half-day gives each part about a third of the examples, demos and exercises.
 
 Set the ground rules: 50% practice, one running project, we break things on purpose, and we never work on real client data during the training.
 
@@ -63,10 +65,10 @@ Set the ground rules: 50% practice, one running project, we break things on purp
 In the RetailCo repository, default mode, prompt projected on screen:
 
 ```text
-what does this project do? give me the architecture in 5 lines and the command to run everything
+what does this project do? describe its three parts (pipeline and dbt, API and dashboard, churn score) in 5 lines, and give the command to run each
 ```
 
-Comment live: **Claude received nothing but the question**; it decides on its own to read the README and `pyproject.toml` and to list `src/`. Point out the tool calls displayed.
+Comment live: **Claude received nothing but the question**; it decides on its own to read the README and `pyproject.toml`, to list `src/`, and to open `api.py` and `legacy_churn.py`. Point out the tool calls displayed. Expected commands: `python -m retail_pipeline.pipeline` then `dbt build` (pipeline), `uvicorn retail_pipeline.api:app --reload` (API), `python -m retail_pipeline.legacy_churn` (churn score; do not run it live, it writes `churn_scores.csv`).
 
 Then:
 
@@ -85,7 +87,7 @@ FX_TO_EUR from src/retail_pipeline/config.py, future dates excluded), as a bar c
 with a segment filter. Then run it with streamlit run app/demo.py.
 ```
 
-Accept the edits and the `streamlit run` command; the page opens in the browser at http://localhost:8501 in one or two minutes. Comment live: Claude read the schema and the config on its own, wrote the file, ran it. Then ask the room: **"is the figure right?"** Nobody knows yet. That is the whole training: everyone builds a version of this in Exercise 2.3, then tests it in Exercise 3.2. Reference: total revenue 5,737,254 EUR. Stop the app with `Ctrl+C` and delete `app/demo.py` (`!git clean -fd app` or just ask Claude).
+Accept the edits and the `streamlit run` command; the page opens in the browser at http://localhost:8501 in one or two minutes. Comment live: Claude read the schema and the config on its own, wrote the file, ran it. Then ask the room: **"is the figure right?"** Nobody knows yet. That is the whole training: everyone builds a version of this in Exercise 2.3, then tests it in Exercise 3.2. Reference: total revenue 5,737,254 EUR (18,095 orders). Then add the twist: the API that the CRM uses answers `GET /kpis` with **7,227,658.50 EUR for 22,796 orders**. Same KPI, two numbers, and the API is wrong (it reads the duplicated `fct_orders`, counts cancelled and future-dated orders, and ignores currencies): participants see it themselves in Exercise 1.1 and fix it in half-day 3. Stop the app with `Ctrl+C` and delete `app/demo.py` (`!git clean -fd app` or just ask Claude).
 
 ### Trainer notes
 
@@ -158,7 +160,7 @@ Live demonstration: `read the .env file` → refused. This is the first building
 
 ## 1:20 — Exercise 1.1: first contact with RetailCo (30 min)
 
-See the exercise sheet. Goal: **everyone** has a working session, has seen Claude read, execute and answer, and has met a permission request.
+See the exercise sheet. Goal: **everyone** has a working session, has seen Claude read, execute and answer about the three parts of RetailCo (pipeline and dbt, `api.py`, `legacy_churn.py`), has called the API at http://127.0.0.1:8000/docs (`GET /kpis` returns 7,227,658.50, keep it for later), and has met a permission request.
 
 Walk the room: unblock failed installations first. After 20 min, have 2 or 3 people share their answers to "what surprised you?".
 
@@ -172,13 +174,13 @@ A good prompt for an agent is not an incantation, it is **a good Jira ticket**: 
 
 | Principle | Bad | Good |
 | --- | --- | --- |
-| Be specific | "fix the bug" | "in `transform.clean_orders`, duplicate orders keep the old version: keep the one with the most recent `updated_at`" |
-| Point to files | "look at the orders model" | "look at `@dbt_project/models/marts/fct_orders.sql`" |
-| Give a verification criterion | "add tests" | "add a test that fails on the current code, then fix it, then run `pytest -q` until everything passes" |
-| Set constraints | — | "without adding a dependency", "SQL compatible with Snowflake and DuckDB", "do not change the public API" |
-| Give an example | "format the amounts" | "`'1 234,50'` → `1234.5`, `''` → `None`" |
-| One task at a time | "rebuild the pipeline and the docs and the tests" | three successive requests, with verification between each |
-| Let it explore first | "implement X" | "read the relevant code and explain how X should fit in, do not modify anything" |
+| Be specific | "fix the bug" (data) | "in `transform.clean_orders`, duplicate orders keep the old version: keep the one with the most recent `updated_at`" |
+| Point to files | "look at the API" (backend) | "look at the `/kpis` route in `@src/retail_pipeline/api.py`" |
+| Give a verification criterion | "evaluate the churn model" (data science) | "report the AUC on a later date than training, next to recency alone as a baseline" |
+| Give an example | "format the KPIs" (front-end) | "`5737254.16` is shown as `€5,737,254`" |
+| Set constraints | — (backend) | "without adding a dependency", "same JSON fields in the `/kpis` response", "parameterised SQL only" |
+| One task at a time | "build the dbt models and the docs and the tests" (data) | staging model, then mart, then tests: three requests, with verification between each |
+| Let it explore first | "improve the churn score" (data science) | "read `legacy_churn.py` and explain how the label and the features are built, do not modify anything" |
 
 Formula to remember: **Context → Goal → Constraints → Verification**.
 
@@ -189,7 +191,7 @@ Other levers:
 
 ### Exercise 1.2 (15 min, built in)
 
-Participants read a worked example (`Add tests.` rewritten, which exposes a real bug: `parse_amount('1 234,50')` returns `None`), read 2 more weak prompts with their ready-made rewritten versions (participants do not know the project yet, so they are not asked to write prompts from scratch), then test **one** of them both ways, resetting with `/clear` + `!git checkout .` + `!git clean -fd` between runs, and note the number of actions and whether the result was the one wanted. Debrief: have the best prompt in the room read aloud.
+Participants read a worked example on the pipeline (`Add tests.` rewritten, which exposes a real bug: `parse_amount('1 234,50')` returns `None`), read 2 more weak prompts with their ready-made rewritten versions — **A, backend**: four `TestClient` tests on the API with a fixture DuckDB (two fail: `/customers/C1` leaks name and email, the injection `x' or '1'='1` returns every order); **B, data science**: an honest review of `legacy_churn.py` (its label is `days_since_last > 90` and `days_since_last` is a feature, so `days_since_last` alone has AUC 1.0; 83 customers have a negative recency because of orders dated 2031) — (participants do not know the project yet, so they are not asked to write prompts from scratch), then test **one** of them both ways, resetting with `/clear` + `!git checkout .` + `!git clean -fd` between runs, and note the number of actions and whether the result was the one wanted. Debrief: have the best prompt in the room read aloud.
 
 ---
 
@@ -228,7 +230,7 @@ There is also an **automatic memory** that Claude writes itself from your correc
 
 **What goes in `CLAUDE.md`**: what Claude cannot guess by reading the code.
 - exact build/test commands;
-- business pitfalls ("amounts arrive in French format", "an order can have 2 payments");
+- business pitfalls, one per stack: "an order can have 2 payments" (data), "no name or email leaves the API, SQL is parameterised" (backend), "features only from before the reference date, validate on a later date" (data science);
 - team conventions (dbt naming, commit format);
 - prohibitions ("never run dbt on prod").
 
@@ -237,19 +239,19 @@ Aim for **fewer than 200 lines**; beyond that, adherence drops and cost rises.
 
 ### Demo (5 min)
 
-Show [`.claude/rules/dbt.md`](../.claude/rules/dbt.md): thanks to `paths:`, these rules enter the context only when Claude touches a dbt file.
+Open `.claude/rules/`: one rule file per stack. [`dbt.md`](../.claude/rules/dbt.md) (dbt files: grain, `unique` + `not_null`, aggregate payments before joining), [`api.md`](../.claude/rules/api.md) (`api.py`, `app/`, API and dashboard tests: parameterised SQL, no personal data, one revenue definition, `TestClient` on a fixture DuckDB) and [`ml.md`](../.claude/rules/ml.md) (`churn_model.py`, `legacy_churn.py`: features before `as_of`, time-based validation, baseline and seeds, AUC above 0.9 = leakage alarm). Thanks to `paths:`, each file enters the context only when Claude works on a matching file. Live: ask "explain the `/kpis` route in api.py", then `/memory` or `/context`: `api.md` is now loaded, `dbt.md` and `ml.md` are not. Zero tokens spent on model rules while someone works on the API.
 
 ---
 
 ## 3:00 — Exercise 1.3: write the project's `CLAUDE.md` (30 min)
 
 1. `/init` generates a first version from the code.
-2. Participants compare it with the ready-made `CLAUDE.md` printed in the exercise sheet and spot the **business pitfalls** `/init` missed, checking one against the data.
-3. They replace their file with the ready-made one, then test: `/clear`, then "how should I join payments to orders?" to check that the context is used.
+2. Participants compare it with the ready-made `CLAUDE.md` printed in the exercise sheet and spot the **business pitfalls** `/init` missed, checking one per part: French amounts in the data, f-string SQL and personal data in `api.py`, the leaking label in `legacy_churn.py`.
+3. They replace their file with the ready-made one, then test after `/clear` with one question per part: "how should I join payments to orders?", "add a city filter to /kpis", "how should I validate a new churn model?".
 4. They create the example `CLAUDE.local.md` and check that Git ignores it.
 
 The ready-made file in the sheet is the English version of [`solutions/CLAUDE.md`](../solutions/CLAUDE.md). The point is not to write it from scratch, but to see that `/init` does not find the business pitfalls on its own.
-The pitfalls listed in the solution are exactly the bugs hunted in half-day 3: this is intentional, and we will come back to it.
+The pitfalls listed in the solution are exactly the bugs hunted later (data in Exercise 3.1, API in Exercise 3.2, churn in Exercises 2.4 and 3.3): this is intentional, and we will come back to it.
 
 ---
 
@@ -283,4 +285,4 @@ Have the room state the 3 ideas they retain. Complete with:
 2. context = quality and cost → short `CLAUDE.md`, `/clear` often;
 3. Plan Mode before coding.
 
-**For half-day 2**: keep your `CLAUDE.md`; those who wish read the query [`sql/legacy/customer_ltv.sql`](../sql/legacy/customer_ltv.sql) (without Claude!) and note what looks suspicious.
+**For half-day 2**: keep your `CLAUDE.md`; those who wish read one legacy file **without Claude** and note what looks suspicious: the query [`sql/legacy/customer_ltv.sql`](../sql/legacy/customer_ltv.sql) (data), the `/kpis` route of [`api.py`](../src/retail_pipeline/api.py) (backend) or [`legacy_churn.py`](../src/retail_pipeline/legacy_churn.py) (data science).

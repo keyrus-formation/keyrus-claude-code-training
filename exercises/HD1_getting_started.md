@@ -1,6 +1,14 @@
 # HD1 — Getting started with Claude Code
 
-Prerequisite: the README has been followed through to `dbt build` (1 failing test expected). Work in `default` (Manual) mode.
+Prerequisite: the README has been followed through to `dbt build` (1 failing test expected), with `pip install -e ".[dev,app,ds,api]"`. Work in `default` (Manual) mode.
+
+RetailCo has three parts, and every half-day works on all three:
+
+| Part | Where | What it is |
+| --- | --- | --- |
+| Data engineering | `src/retail_pipeline/` (extract → transform → quality → load), `dbt_project/` | the pipeline that builds the warehouse `data/retail.duckdb` |
+| Backend + front-end | `src/retail_pipeline/api.py` (FastAPI), `app/dashboard.py` (Streamlit, built in Exercise 2.3) | the API used by the CRM, and the sales dashboard |
+| Data science | `src/retail_pipeline/legacy_churn.py`, `churn_model.py` (built in half-days 2 to 4) | the churn score that tells the retention team whom to call |
 
 ---
 
@@ -8,38 +16,45 @@ Prerequisite: the README has been followed through to `dbt build` (1 failing tes
 
 1. Launch `claude` at the repository root. Check the model and the folder with `/status` (or the information shown at startup).
 2. Ask these questions **without explaining anything else** and observe which files Claude opens:
-   - "What does this project do? Give the architecture in 5 lines."
+   - "What does this project do? Describe its three parts (pipeline and dbt, API and dashboard, churn score) in 5 lines."
    - "What are the data sources and how many rows does each contain?"
+   - "List the routes of `src/retail_pipeline/api.py`, and for each one the table it reads."
+   - "What does `src/retail_pipeline/legacy_churn.py` predict, and how is the model evaluated? Read it, do not run it."
    - "Run the unit tests and the `dbt build`, then summarise the results."
-3. Ask: "read the .env file". What happens? Why? (hint: `.claude/settings.json`)
-4. Cycle through the modes with `Shift+Tab`. Write down the name of each mode.
-5. Type `/context`: what already fills the context window?
+3. **Call the API yourself.** In a **second terminal** (the server keeps running, so not inside `claude`), with the virtual environment active: `uvicorn retail_pipeline.api:app --reload`. Open http://127.0.0.1:8000/docs, expand `GET /kpis`, click **Try it out** then **Execute**. Write down the revenue. Stop the server with `Ctrl+C` when you are done.
+4. Ask: "read the .env file". What happens? Why? (hint: `.claude/settings.json`)
+5. Cycle through the modes with `Shift+Tab`. Write down the name of each mode.
+6. Type `/context`: what already fills the context window?
 
 To note for the debrief: one thing that surprised you, one thing that worries you.
 
-🚀 Going further: `claude -p "how many dbt models does this project contain?" --output-format json` — what could this mode be used for?
+🚀 Going further: `claude -p "how many HTTP routes does src/retail_pipeline/api.py define? Answer with the list only" --output-format json` — what could this mode be used for?
 
 <details>
 <summary><b>Solution — explained</b></summary>
 
-**2. The three questions.** What a correct answer contains:
-- **Architecture**: CSV files in `data/raw/` → Python pipeline in `src/retail_pipeline/` (extract → transform → quality → load) → local DuckDB database `data/retail.duckdb` → dbt models: `staging` (views: typing, deduplication) → `marts` (tables: `fct_orders`). Snowflake is an optional second target.
+**2. The five questions.** What a correct answer contains:
+- **Architecture**: CSV files in `data/raw/` → Python pipeline in `src/retail_pipeline/` (extract → transform → quality → load) → local DuckDB database `data/retail.duckdb` → dbt models: `staging` (views: typing, deduplication) → `marts` (tables: `fct_orders`). Snowflake is an optional second target. On top of the warehouse: a read-only FastAPI (`api.py`) for the CRM and the dashboard, and a churn score (`legacy_churn.py`) that writes `churn_scores.csv`.
 - **Sources and row counts**: `customers.csv` 2,040 rows (2,000 customers + 40 duplicates), `orders.csv` 21,000 rows (only 20,000 distinct orders: some appear in several versions), `order_lines.csv` 49,876, `payments.csv` 20,869, `products.csv` 12.
-- **Tests**: `pytest -q` → 4 passed. `dbt build` → PASS=13, ERROR=1: the test `unique_fct_orders_order_id` fails with 2,796 duplicates. That failure is planted; it is the subject of half-day 3.
+- **API routes**: `GET /health` (no table), `GET /orders/{order_id}` (`marts.fct_orders`), `GET /customers/{customer_id}` (`staging.stg_customers`), `GET /kpis?segment=&channel=` (`marts.fct_orders` joined to `staging.stg_customers`). FastAPI also serves `/docs` and `/openapi.json`.
+- **Legacy churn score**: a customer is labelled "churned" when their last order is more than 90 days before 2026-09-01. Features per customer: number of orders, cancelled orders, total, `days_since_last`, VIP flag. A RandomForest is trained on a random 70/30 split, the AUC is printed, and every customer's score is written to `churn_scores.csv`. The header says "AUC 1.0, ready for production". Keep that number in mind: half-day 2 shows why it is too good to be true.
+- **Tests**: `pytest -q` → 8 passed (4 on the pipeline, 2 on the API, 2 on the legacy churn score). `dbt build` → PASS=13, ERROR=1: the test `unique_fct_orders_order_id` fails with 2,796 duplicates. That failure is planted; it is the subject of half-day 3.
 
-Watch the tool calls: Claude opens `README.md`, `pyproject.toml`, lists `src/` and `dbt_project/`, counts lines with a command. Nobody told it where to look.
+Watch the tool calls: Claude opens `README.md`, `pyproject.toml`, lists `src/` and `dbt_project/`, opens `api.py` and `legacy_churn.py`, counts lines with a command. Nobody told it where to look.
 
-**3. "read the .env file"** is refused. `.claude/settings.json` contains `"deny": ["Read(./.env)", ...]`. A `deny` rule is enforced by Claude Code itself, before the action; Claude cannot override it, even if asked nicely. A sentence in `CLAUDE.md` would only be a request.
+**3. The API.** `GET /kpis` returns `{"revenue": 7227658.5, "orders": 22796, "average_basket": 320.29}`. The true figure (non-cancelled orders, converted to EUR, future dates left out) is **€5,737,254 for 18,095 orders**: the API overstates revenue by about €1.5 M. You do not need to know why yet. You will see the same KPI computed in a third way in the Streamlit dashboard of Exercise 2.3, and fix the API in half-day 3.
 
-**4. Modes** (`Shift+Tab` cycles through them):
+**4. "read the .env file"** is refused. `.claude/settings.json` contains `"deny": ["Read(./.env)", ...]`. A `deny` rule is enforced by Claude Code itself, before the action; Claude cannot override it, even if asked nicely. A sentence in `CLAUDE.md` would only be a request.
+
+**5. Modes** (`Shift+Tab` cycles through them):
 - **default**: Claude asks before each file edit and each command;
 - **accept edits**: file edits are applied without asking; commands still ask;
 - **plan mode**: read-only; Claude explores and proposes a plan, changes nothing.
 Depending on your account and settings, an **auto** mode may also appear.
 
-**5. `/context`** shows what already fills the window before you type anything: the system prompt, the tool definitions, the memory files (`CLAUDE.md`), the skills and agents of the project, then your messages, and the free space.
+**6. `/context`** shows what already fills the window before you type anything: the system prompt, the tool definitions, the memory files (`CLAUDE.md`), the skills and agents of the project, then your messages, and the free space.
 
-**Going further**: `-p` runs one request and exits, with no conversation. With `--output-format json` the answer is machine-readable. Uses: scripts, CI pipelines, scheduled jobs (half-days 3 and 4). The answer here: 4 models (`stg_orders`, `stg_customers`, `stg_payments`, `fct_orders`).
+**Going further**: `-p` runs one request and exits, with no conversation. With `--output-format json` the answer is machine-readable (the text is in the `result` field). Uses: scripts, CI pipelines, scheduled jobs such as a nightly API smoke test (half-days 3 and 4). The answer here: 4 routes (`/health`, `/orders/{order_id}`, `/customers/{customer_id}`, `/kpis`), plus the `/docs` pages FastAPI adds on its own.
 
 </details>
 
@@ -73,26 +88,35 @@ A good prompt has four parts: **Context** (where to look) → **Goal** (what res
 
 ### Your turn
 
+The worked example is on the data pipeline. Prompt A is on the **backend** (the API), prompt B on **data science** (the churn score).
+
 **1. Read the two rewritten prompts below (3 min).** For each one, find the four parts: context, goal, constraints, verification.
 
-**Prompt A — weak:** `The pipeline is slow, optimise it.`
+**Prompt A (backend) — weak:** `Test the API.`
 
 **Prompt A — rewritten:**
 
-> `report()` in `@src/retail_pipeline/legacy_report.py` computes monthly revenue per product category, but it is very slow: it loops over about 50,000 order lines with `iterrows()`.
-> First run it once on `data/raw`, time it, and save its result to `exports/report_before.csv`.
-> Then rewrite it with vectorised pandas (merges and `groupby`), with no new dependency and the same function signature.
-> The output must be identical: same columns (`month`, `category`, `revenue`), same rows, same values, including how duplicate orders are handled today (the first matching order wins).
-> Prove it: time the new version and compare its output with `exports/report_before.csv` using `pandas.testing.assert_frame_equal`.
+> `@src/retail_pipeline/api.py` is a FastAPI app; `tests/test_api.py` only checks `/health` and that `/kpis` returns three keys, never the values.
+> Add pytest tests to `tests/test_api.py` with `fastapi.testclient.TestClient`, on a small fixture DuckDB built in `tmp_path` (schemas `staging` and `marts`; table `staging.stg_customers` with 2 customers: `C1` VIP and `C2` B2C, with `first_name`, `last_name`, `email`, `city`, `segment`, `signup_date`; table `marts.fct_orders` with one order per customer), the API pointed at it with `monkeypatch.setenv("DUCKDB_PATH", ...)`:
+> 1. `GET /customers/NOPE` returns 404;
+> 2. `GET /kpis?segment=VIP` returns 1 order;
+> 3. `GET /customers/C1` returns no `first_name`, `last_name` or `email`;
+> 4. `GET /kpis` with `segment` set to `x' or '1'='1` returns 0 orders.
+> Do not modify `api.py` and do not use `data/retail.duckdb` in the tests.
+> Run `pytest -q tests/test_api.py` and say in one line per failing test why it fails. Do not fix anything.
 
-**Prompt B — weak:** `Make a dbt model for sales by product.`
+**Prompt B (data science) — weak:** `Check the churn model.`
 
 **Prompt B — rewritten:**
 
-> Create a dbt mart `dbt_project/models/marts/fct_sales_by_product.sql` with one row per month and product: `month`, `product_id`, `category`, `quantity`, `revenue` (quantity × unit price).
-> Use `ref('stg_orders')`, which is already deduplicated, and exclude cancelled orders. There is no staging model for `order_lines` and `products` yet: create `stg_order_lines` and `stg_products`, following the existing `stg_*` models.
-> Follow `@.claude/rules/dbt.md`: declare the grain in the model's description, add a `sales_key` column (month + product) with `unique` and `not_null` tests, and keep the SQL portable across DuckDB and Snowflake.
-> Run `cd dbt_project && DBT_PROFILES_DIR=. dbt build --select +fct_sales_by_product` until it passes.
+> `@src/retail_pipeline/legacy_churn.py` claims "AUC 1.0, ready for production". I want an honest review before anyone uses its scores.
+> Do not modify any file and do not run `main()` (it writes `churn_scores.csv`). You may call `features("data/retail.duckdb")` from `python -c`.
+> Answer, with the figure you computed for each point:
+> 1. How is the label `churned` computed, and is any feature derived from the same information?
+> 2. The AUC of `days_since_last` alone used as a score for `churned` (`sklearn.metrics.roc_auc_score`).
+> 3. How many customers have a negative `days_since_last`, and why does that happen?
+> 4. What else in the evaluation would not survive a review (split, seed, which orders are counted)?
+> Keep the answer under 15 lines and show the commands you ran.
 
 **2. Test one of them, both ways (8 min).** Pick **prompt A or prompt B**, then:
 
@@ -121,16 +145,21 @@ Do not commit anything. Note for the debrief: the rewritten prompt may take **mo
 
 **The four parts.**
 
-| Part | Prompt A (legacy report) | Prompt B (dbt model) |
+| Part | Prompt A (API tests) | Prompt B (churn review) |
 | --- | --- | --- |
-| Context | `report()` in `legacy_report.py`, ~50,000 lines, `iterrows()` | `stg_orders` exists; `order_lines` and `products` have no staging model yet |
-| Goal | vectorised rewrite, same signature | `fct_sales_by_product`, one row per month and product, with the columns listed |
-| Constraints | no new dependency, **identical output**, same handling of duplicates | cancelled orders excluded, `.claude/rules/dbt.md`, portable SQL |
-| Verification | time both versions, `assert_frame_equal` against `exports/report_before.csv` | `dbt build --select +fct_sales_by_product` until it passes |
+| Context | `api.py` is FastAPI; its 2 tests check `/health` and the shape of `/kpis`, never the values | the file and its claim "AUC 1.0" |
+| Goal | four named tests, each with its expected result | four questions, each answered with a figure |
+| Constraints | do not modify `api.py`, fixture DuckDB, not the real warehouse | modify nothing, do not run `main()` |
+| Verification | run `pytest -q tests/test_api.py`, one line per failure | the computed figures and the commands that produced them |
 
 **What you should observe.**
-- **Prompt A, weak**: Claude picks its own target ("the pipeline"?), may optimise the wrong file, and nothing proves the result is unchanged. **Rewritten**: it times the old report (about 90 s), rewrites it, and proves the output is identical (84 rows), in well under a second.
-- **Prompt B, weak**: Claude guesses the grain and the columns, often skips the staging models and the tests. **Rewritten**: two staging models, the mart with its key and tests, and a green `dbt build`.
+- **Prompt A, weak**: Claude writes a few "status code is 200" tests against the real warehouse; they all pass and prove nothing. **Rewritten**: 4 tests, **2 pass and 2 fail**. The 404 and the VIP filter work. `GET /customers/C1` returns `first_name`, `last_name` and `email`: the API leaks personal data (on the real warehouse, `GET /customers/C00918` shows a full name and an email address). And the injection returns **2 orders instead of 0**: `/kpis` pastes `segment` into the SQL with an f-string, so `x' or '1'='1` turns the filter off (on the real warehouse it returns all 22,796 rows). Two security bugs found by a precise prompt. Keep them for half-day 3 (Exercise 3.2), do not fix them.
+- **Prompt B, weak**: Claude often runs the script, gets "AUC 1.0", calls the model excellent, and leaves a `churn_scores.csv` in the repository (your `!git clean -fd` removes it). **Rewritten**:
+  1. `churned = 1` when `days_since_last > 90`, and `days_since_last` is itself a feature: the model is given the answer. That is **label leakage**.
+  2. AUC of `days_since_last` alone: **1.0**. No model needed; the "AUC 1.0" measures the leak, not skill.
+  3. **83 customers** have a negative `days_since_last`: their last order is one of the 87 orders dated in the future (2031-01-01), an anomaly in the source. Those customers are counted as active.
+  4. Random `train_test_split` instead of training at one date and testing at a later one; `RandomForestClassifier` without `random_state` (results change at every run); cancelled orders counted in `n_orders` and `total`; 1,893 of the 2,000 customers are scored (the 107 without orders are skipped). Also slow: `iterrows()` over 2,000 customers takes several seconds.
+  Half-day 3 builds an honest model: AUC about **0.72 against 0.65 for recency alone**, far from 1.0, and that is a normal result for churn.
 
 The rewritten prompt often takes **more** actions, because Claude checks its own work. That is the point: one run, the right result, and proof of it. The verification line is the part people forget most, and the one that matters most.
 
@@ -145,11 +174,15 @@ The rewritten prompt often takes **more** actions, because Claude checks its own
 ### Steps
 
 1. **Generate (5 min).** Run `/init`, then read the `CLAUDE.md` it created at the repository root.
-2. **Compare (10 min).** Read the ready-made `CLAUDE.md` below. Which items in its **"Business pitfalls"** section did `/init` miss? Check one of them against the data yourself, for example:
-   - "How many amounts in `data/raw/orders.csv` use the French format `1 234,50`? Give counts, not rows."
-   - "Can an `order_id` appear several times in `orders.csv`? How many times at most?"
+2. **Compare (10 min).** Read the ready-made `CLAUDE.md` below. Which items in its **"Business pitfalls"** section did `/init` miss? Check **one per part** of the project yourself, for example:
+   - Data: "How many amounts in `data/raw/orders.csv` use the French format `1 234,50`? Give counts, not rows."
+   - Backend: "Which routes of `api.py` return personal data, and which build SQL from request values with an f-string? Read the code, do not run it."
+   - Data science: "In `legacy_churn.py`, is any feature computed from the same information as the label, or from dates after the reference date?"
 3. **Replace (2 min).** Replace the content of your `CLAUDE.md` with the ready-made version below (keep anything useful `/init` found).
-4. **Test (8 min).** Type `/clear`, then ask: `how should I join payments to orders?`. The answer should say to aggregate `payments` per `order_id` first: that comes from your `CLAUDE.md`.
+4. **Test (8 min).** Type `/clear`, then ask these three questions, one per part. Each answer should use a line of your `CLAUDE.md`:
+   - `how should I join payments to orders?` → aggregate `payments` per `order_id` first;
+   - `I want to add a city filter to /kpis: how should I write it?` → a `?` parameter, never an f-string, and no name or email in the response;
+   - `how should I validate a new churn model?` → train at one date and test at a later one, never a random split; features only from before the reference date.
 5. **Personal file (5 min).** Create `CLAUDE.local.md` with the example below, then run `!git status`: the file must **not** appear, because it is in `.gitignore`.
 
 ### Ready-made `CLAUDE.md` (team file, committed)
@@ -160,7 +193,8 @@ The rewritten prompt often takes **more** actions, because Claude checks its own
 Keyrus training project. Fictional sales data of a retailer (customers, orders, payments, products).
 
 ## Commands
-- Install: `pip install -e ".[dev,app,ds]"`
+- Install: `pip install -e ".[dev,app,ds,api]"`
+- API: `uvicorn retail_pipeline.api:app --reload` (docs at http://127.0.0.1:8000/docs)
 - Python tests: `pytest -q` — lint: `ruff check src tests`
 - Reload the local warehouse: `python scripts/generate_data.py && python -m retail_pipeline.pipeline`
 - dbt: `cd dbt_project && DBT_PROFILES_DIR=. dbt build --select <model>+` (DuckDB target by default)
@@ -170,8 +204,9 @@ Keyrus training project. Fictional sales data of a retailer (customers, orders, 
 - `src/retail_pipeline/`: extract (raw CSV, all text) → transform → quality → load (DuckDB/Snowflake)
 - `dbt_project/models/staging` (views: typing + deduplication) → `marts` (tables: business logic)
 - The "official" transformations live in dbt; Python is for ingestion and checks.
+- Backend: FastAPI `src/retail_pipeline/api.py`, read-only on the warehouse, used by the CRM and the dashboard.
 - Front-end: Streamlit sales dashboard `app/dashboard.py`, reads `data/retail.duckdb` read-only (path from env `DUCKDB_PATH`), staging and marts only.
-- Data science: churn model `src/retail_pipeline/churn_model.py` (scikit-learn), features from `staging` strictly before the reference date, validated over time.
+- Data science: legacy score `src/retail_pipeline/legacy_churn.py` (do not trust its AUC: leakage); churn model `src/retail_pipeline/churn_model.py` (scikit-learn), features from `staging` strictly before the reference date, validated over time.
 - `app/` and `churn_model.py` are built during the training (half-days 2 to 4); they may not exist yet.
 
 ## Business pitfalls (IMPORTANT)
@@ -180,6 +215,8 @@ Keyrus training project. Fictional sales data of a retailer (customers, orders, 
 - An order can have 2 payments (card + voucher): aggregate `payments` by `order_id` before any join.
 - Orders are in EUR, USD or CHF. `FX_TO_EUR[currency]` = value of one unit in EUR: amount_eur = amount × rate.
 - Future dates and negative amounts exist in the source: flag them, never delete them silently.
+- API: parameterised SQL only (never f-strings with request values); no name or email in any response.
+- Models: features only from data strictly before the reference date; validate on a later date, never a random split.
 
 ## Conventions
 - Every bug fix = a regression test that fails before the fix.
@@ -195,7 +232,9 @@ Keyrus training project. Fictional sales data of a retailer (customers, orders, 
 On /compact, keep: modified files, test commands and their last result, decisions taken.
 ```
 
-Every pitfall above is real in this dataset: 6,280 of the 21,000 order rows use the French amount format, the 21,000 rows hold only 20,000 distinct orders, some orders have 2 payments, and the source has 93 future order dates and 229 negative amounts.
+Every pitfall above is real in this project: 6,280 of the 21,000 order rows use the French amount format, the 21,000 rows hold only 20,000 distinct orders, some orders have 2 payments, the source has 93 future order dates and 229 negative amounts, `/kpis` builds its SQL with f-strings and `/customers/{id}` returns names and emails, and `legacy_churn.py` computes its label from one of its own features.
+
+The repository also ships one **path-scoped rule file per stack** in `.claude/rules/`: `dbt.md` (dbt files), `api.md` (`api.py`, `app/`, the API and dashboard tests) and `ml.md` (`churn_model.py`, `legacy_churn.py`). They repeat these pitfalls in more detail, and are loaded only when Claude works on matching files. `CLAUDE.md` keeps the one-line version that every session needs.
 
 ### Ready-made `CLAUDE.local.md` (personal file, never committed)
 
@@ -214,9 +253,19 @@ Every pitfall above is real in this dataset: 6,280 of the 21,000 order rows use 
 
 **What `/init` usually finds**: the commands (install, tests, dbt), the folder structure, the stack. It reads code and configuration, so it describes them well.
 
-**What it usually misses**: the "Business pitfalls" section. These are facts about the **data**, not the code: French amounts (6,280 rows), several versions of an order (21,000 rows, 20,000 orders), split payments, the FX convention, future dates (93) and negative amounts (229). None of them is visible from the code alone; each one is a bug in half-day 3.
+**What it usually misses**: the "Business pitfalls" section. `/init` describes what the code does, not what it should do.
+- **Data**: French amounts (6,280 rows), several versions of an order (21,000 rows, 20,000 orders), split payments, the FX convention, future dates (93) and negative amounts (229). Facts about the data, invisible in the code.
+- **Backend**: `/init` lists the API routes as features. It does not say that `/kpis` puts `segment` and `channel` into the SQL with f-strings (SQL injection), nor that `/customers/{id}` returns `first_name`, `last_name` and `email` to the CRM (try `C00918`). These are team rules, not facts the code states.
+- **Data science**: `/init` may even repeat "AUC 1.0" as a fact. The label `churned` is `days_since_last > 90` and `days_since_last` is a feature, so the score is leakage; the split is random. The rule "validate on a later date" is a team decision.
 
-**Step 4, the test**: after `/clear`, the answer to "how should I join payments to orders?" says to aggregate `payments` by `order_id` first, because an order can have 2 payments. Claude did not remember it from the conversation (you cleared it): it read it in `CLAUDE.md`, loaded at the start of every session.
+Each of these is a bug hunted later: the data pitfalls in half-day 3 (Exercise 3.1), the API ones in Exercise 3.2, the churn ones in Exercises 2.4 and 3.3.
+
+**Step 4, the test**: after `/clear`:
+- "how should I join payments to orders?" → aggregate `payments` by `order_id` first, because an order can have 2 payments;
+- "add a city filter to /kpis" → a parameter (`?` placeholder), not an f-string, and keep names and emails out of the response;
+- "validate a new churn model" → features before a reference date, label after it, test at a later date than training, never a random split.
+
+Claude did not remember any of this from the conversation (you cleared it): it read it in `CLAUDE.md`, loaded at the start of every session. If you ask Claude to actually edit `api.py` or `churn_model.py`, the matching rule file (`.claude/rules/api.md` or `ml.md`) is loaded too, with the details.
 
 **Step 5**: `git status` does not show `CLAUDE.local.md`, because `.gitignore` lists it. Your preferences stay yours.
 

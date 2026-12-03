@@ -11,6 +11,7 @@ Every exercise sheet now ends each exercise with an explained solution; the file
 | `dbt_project/models/marts/dim_customers.sql` | 2.2 — migration of the LTV query |
 | `app/dashboard.py` | 2.3 — sales dashboard; 4.2 milestone 5 — "Customers at risk" section |
 | `src/retail_pipeline/churn_model.py` | 2.4 — `build_dataset`; 3.3 — `train`, `evaluate`; 4.2 milestone 4 — `main` (scoring) |
+| `src/retail_pipeline/api.py`, `tests/test_api.py` | 3.2 — API fixes (parameterised SQL, EUR revenue, no personal data) and `TestClient` tests on a fixture database; 4.2 milestone 5 — `GET /customers/at-risk` and its 4 tests |
 | `src/retail_pipeline/transform.py`, `tests/test_regressions.py` | 3.1 — the 4 bugs and their tests (6 tests fail on the original code) |
 | `dbt_project/models/marts/fct_orders.sql`, `_marts.yml` | 3.1 — fan-out fix |
 | `tests/test_dashboard.py` | 3.2 — `AppTest` tests on a fixture database |
@@ -23,7 +24,7 @@ Every exercise sheet now ends each exercise with an explained solution; the file
 
 ## Apply all solutions (trainer check)
 
-Needs `pip install -e ".[dev,app,ds]"`.
+Needs `pip install -e ".[dev,app,ds,api]"`.
 
 ```bash
 cp solutions/src/retail_pipeline/*.py src/retail_pipeline/
@@ -31,7 +32,7 @@ cp solutions/tests/*.py tests/
 mkdir -p app && cp solutions/app/*.py app/
 cp solutions/dbt_project/models/marts/* dbt_project/models/marts/
 mkdir -p dbt_project/tests && cp solutions/dbt_project/tests/* dbt_project/tests/
-pytest -q                                              # 21 passed
+pytest -q                                              # 36 passed
 python -m retail_pipeline.pipeline
 cd dbt_project && DBT_PROFILES_DIR=. dbt build ; cd ..  # PASS=26, 0 errors
 python -m retail_pipeline.churn_model                  # test AUC 0.72 vs 0.65 baseline

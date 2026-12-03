@@ -1,14 +1,14 @@
 # Claude Code Training for Data Consultants — Keyrus
 
-A **4 half-day** training (a half-day is either a morning or an afternoon) on using Claude Code for Data projects (SQL, Python, dbt, Snowflake).
+A **4 half-day** training (a half-day is either a morning or an afternoon) on using Claude Code across a data team's three kinds of work: **data engineering**, **data science**, and **backend + front-end** code.
 
-The training runs on one sample project, **RetailCo**: a fictional retailer with deliberately messy sales data. It starts as a **data pipeline** (Python + dbt on DuckDB, Snowflake optional), and participants extend it with Claude Code in three directions:
+The training runs on one sample project, **RetailCo**: a fictional retailer with deliberately messy sales data. It ships with three parts, each with its own deliberate flaws, and every half-day gives each part about a third of the examples, demos and exercises:
 
-| Topic | What participants build | Where |
-| --- | --- | --- |
-| Data engineering | dbt models, pipeline bug fixes, the at-risk customers table | `src/retail_pipeline/`, `dbt_project/` |
-| Front-end | a Streamlit sales dashboard, then a retention page | `app/dashboard.py` |
-| Data science | a churn model validated over time, compared with a business rule | `src/retail_pipeline/churn_model.py` |
+| Topic | Shipped (with flaws) | What participants build | Where |
+| --- | --- | --- | --- |
+| Data engineering | Python pipeline + dbt (DuckDB, Snowflake optional), a legacy Snowflake query | dbt models, pipeline bug fixes, the at-risk customers table | `src/retail_pipeline/`, `dbt_project/` |
+| Backend + front-end | the RetailCo API (FastAPI) used by the CRM | API fixes and tests, a Streamlit sales dashboard, a retention page | `src/retail_pipeline/api.py`, `app/dashboard.py` |
+| Data science | a legacy churn score ("AUC 1.0") | a churn model validated over time, compared with a business rule | `src/retail_pipeline/legacy_churn.py`, `churn_model.py` |
 
 | You are… | Start with |
 | --- | --- |
@@ -17,12 +17,12 @@ The training runs on one sample project, **RetailCo**: a fictional retailer with
 
 ## Training breakdown: 4 half-days, 9 themes
 
-Each half-day lasts **4 hours**. The start time is up to the organiser (for example 09:00 or 13:30).
+Each half-day lasts **4 hours**. The start time is up to the organiser; all timings are given as elapsed time from the start (0:00 to 4:00).
 
 | Half-day | Themes | Content | Timed guide | Slides |
 | --- | --- | --- | --- | --- |
 | **1** | **1 – 2** | 1. Claude Code fundamentals<br>2. Prompting & context engineering | [Half-day 1](docs/01-half-day-1.md) | [1-fundamentals-prompting-context.pptx](slides/1-fundamentals-prompting-context.pptx) |
-| **2** | **3 – 4** | 3. Code exploration<br>4. AI-assisted Data development | [Half-day 2](docs/02-half-day-2.md) | [2-code-exploration-data-development.pptx](slides/2-code-exploration-data-development.pptx) |
+| **2** | **3 – 4** | 3. Code exploration<br>4. AI-assisted development: data, models, apps | [Half-day 2](docs/02-half-day-2.md) | [2-code-exploration-data-development.pptx](slides/2-code-exploration-data-development.pptx) |
 | **3** | **5 – 6** | 5. Testing, debugging & quality<br>6. Integrations (MCP, Skills, hooks) and automation | [Half-day 3](docs/03-half-day-3.md) | [3-testing-quality-integrations.pptx](slides/3-testing-quality-integrations.pptx) |
 | **4** | **7 – 8, then 9** | 7. Delivery (Git, CI/CD, reviews)<br>8. Security, governance, costs<br>9. **End-to-end case study** (closing) | [Half-day 4](docs/04-half-day-4.md) | [4-delivery-security-costs-case-study.pptx](slides/4-delivery-security-costs-case-study.pptx) |
 
@@ -51,7 +51,7 @@ claude --version
 # 2. Project
 git clone https://github.com/keyrus-formation/keyrus-claude-code-training && cd keyrus-claude-code-training
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev,app,ds]"     # + ",snowflake" inside the brackets if you use Snowflake
+pip install -e ".[dev,app,ds,api]" # + ",snowflake" inside the brackets if you use Snowflake
 cp .env.example .env
 
 # 3. Data + local warehouse
@@ -68,7 +68,7 @@ cd keyrus-claude-code-training
 python -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass   # allows Activate.ps1 in this window only
 .venv\Scripts\Activate.ps1
-pip install -e ".[dev,app,ds]"
+pip install -e ".[dev,app,ds,api]"
 Copy-Item .env.example .env
 python scripts/generate_data.py
 python -m retail_pipeline.pipeline
@@ -76,7 +76,7 @@ cd dbt_project; $env:DBT_PROFILES_DIR = "."; dbt build; cd ..
 ```
 
 Your prompt then starts with `(.venv)`. In every new PowerShell window, re-run the `Set-ExecutionPolicy` and `Activate.ps1` lines.
-If your IT policy still blocks activation, skip those two lines and prefix commands with `.venv\Scripts\`, e.g. `.venv\Scripts\python.exe -m pip install -e ".[dev,app,ds]"`.
+If your IT policy still blocks activation, skip those two lines and prefix commands with `.venv\Scripts\`, e.g. `.venv\Scripts\python.exe -m pip install -e ".[dev,app,ds,api]"`.
 
 The names in brackets are optional groups of packages: `dev` = test, lint and dbt tools; `app` = Streamlit (the dashboard exercises); `ds` = scikit-learn (the churn model exercises); `snowflake` = the Snowflake connectors.
 
@@ -112,10 +112,12 @@ These three lines prepare the project's settings file, then create the sample da
 | `data/raw/` | Generated source CSVs (customers, orders, lines, payments, products) — write-protected |
 | `src/retail_pipeline/` | Python pipeline: extract → transform → quality → load |
 | `src/retail_pipeline/legacy_report.py` | Slow legacy report (Exercise 1.2 and the half-day 2 bonus) |
+| `src/retail_pipeline/api.py` | RetailCo API (FastAPI): `/health`, `/orders/{id}`, `/customers/{id}`, `/kpis`. Run `uvicorn retail_pipeline.api:app --reload`, open http://127.0.0.1:8000/docs |
+| `src/retail_pipeline/legacy_churn.py` | Legacy churn score left by a former data scientist: slow, barely tested, "AUC 1.0" |
 | `src/retail_pipeline/churn_model.py` | Churn model (scikit-learn) — **built during the training** (Exercises 2.4, 3.3, 4.2) |
 | `sql/legacy/` | Legacy Snowflake query to migrate to dbt |
 | `dbt_project/` | Staging and marts models, DuckDB (`dev`) and Snowflake (`snowflake`) targets |
-| `tests/` | pytest tests (green… but incomplete) |
+| `tests/` | pytest tests, green… but incomplete: 4 on the pipeline, 2 on the API, 2 on the legacy churn score |
 | `app/` | Streamlit sales dashboard — **built during the training** (Exercises 2.3, 3.2, 4.2) |
 | `.claude/` | Team-shared permissions, hooks, skills, subagent and rules |
 | `.mcp.json.example` | dbt and Snowflake MCP servers (copy to `.mcp.json`) |
@@ -134,4 +136,11 @@ ruff check src tests                                   # lint
 python -m retail_pipeline.pipeline                     # load data/raw into DuckDB
 cd dbt_project && DBT_PROFILES_DIR=. dbt build         # dbt models + tests (DuckDB)
 DBT_TARGET=snowflake dbt build                          # same on Snowflake
+```
+
+The RetailCo API runs in a **second terminal** (it keeps running), once dbt has built the warehouse:
+
+```bash
+uvicorn retail_pipeline.api:app --reload               # then open http://127.0.0.1:8000/docs
+python -m retail_pipeline.legacy_churn                 # legacy churn score (prints its AUC)
 ```

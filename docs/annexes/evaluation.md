@@ -27,14 +27,14 @@ Answers: 1b · 2c · 3b · 4b · 5b · 6b · 7b · 8b · 9b · 10b (shuffle the 
 
 ## Case study grading grid (out of 20)
 
-The case study covers the three topics of the training: the dbt table (data engineering), the model vs the rule (data science) and the retention page (front-end).
+The case study covers the three topics of the training: the dbt table (data engineering), the model vs the rule (data science) and the API endpoint + retention page (backend + front-end).
 
 | Criterion | Points | Expected |
 | --- | --- | --- |
 | Scoping | 3 | Written assumptions (reference date, statuses, 365-day window, grain), business-relevant questions |
 | Plan | 2 | Plan Mode used, plan validated before implementation, tests planned |
 | Correctness | 4 | dbt table: VIP threshold, cancelled orders excluded, future dates ignored, reproducible (no `current_date`), no fan-out; model: time-based validation, refit on a labelled date; page: figures match the table |
-| Tests | 3 | `unique`/`not_null` key and a business rule test (dbt); leakage test green and metrics on a later date than training (model); `AppTest` tests with a fixture database, including the "table missing" case (page) |
-| Privacy | 3 | No personal data in clear in the deliverables or in the conversation: scores file with `customer_id` and score only; no email or name on screen; database opened read-only |
+| Tests | 3 | `unique`/`not_null` key and a business rule test (dbt); leakage test green and metrics on a later date than training (model); `TestClient` tests for `GET /customers/at-risk` (sorted, segment filter, injection returns nothing, route not shadowed) and `AppTest` tests with a fixture database, including the "table missing" case (API + page) |
+| Privacy | 3 | No personal data in clear in the deliverables or in the conversation: scores file with `customer_id` and score only; no email or name in the API response or on screen; SQL parameters bound, never formatted in; database opened read-only |
 | Delivery | 3 | Clean commits, independent review, PR described (including use of Claude), CI green |
 | Lessons learned | 2 | Cost recorded, concrete improvement to `CLAUDE.md` or a skill |

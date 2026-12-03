@@ -26,4 +26,4 @@ def test_export_contains_only_at_risk_and_no_personal_data():
     assert list(out.columns) == EXPORT_COLUMNS
     assert len(out) == 1                                  # C2 not at risk, C3 without email
     flat = out.astype(str).to_string()
-    assert "@" not in flat and "C1" not in flat           # neither email nor identifier in clear text
+    assert "@" not in flat and "C1" not in flat           # no email, no identifier in clear

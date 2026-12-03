@@ -12,10 +12,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ".[dev,app,ds]"
+      - run: pip install -e ".[dev,app,ds,api]"
       - name: Lint
         run: ruff check src tests
-      - name: Tests unitaires
+      - name: Unit tests
         run: pytest -q
       - name: Test data + DuckDB load
         run: |

@@ -20,3 +20,4 @@ reports/
 
 # Office lock files
 ~$*
+churn_scores.csv
