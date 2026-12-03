@@ -49,14 +49,26 @@ Good practices:
 - for a large repository, ask for an exploration subagent ("use subagents to explore the staging and marts folders in parallel"): the detail of the reads stays out of the main conversation, only the summary comes back;
 - rely on native tools: `dbt ls --select +fct_orders`, `dbt docs generate` (`manifest.json` contains the full lineage), `git log --stat` to see what changes.
 
-### Demo (10 min)
+### Demo (10 min, two prompts, read-only)
+
+First prompt (5 min): follow one real order end to end.
 
 ```text
-explain the lineage of fct_orders to me: sources, intermediate models, tests. Use dbt ls
-and the SQL files, and cite the files.
+Follow order O009237 from data/raw/orders.csv to fct_orders. At each step show its row(s),
+the SQL lines responsible (file:line) and prove it with a query. Modify nothing.
 ```
 
-Then:
+Expected answer:
+
+| Step | What Claude should show | Where |
+| --- | --- | --- |
+| `raw.orders` | 2 rows: `delivered` (updated 2026-02-17), then `returned` (updated 2026-03-02); amount `'1 339,50'` as text | `data/raw/orders.csv` |
+| `stg_orders` | 1 row: `returned`, 1339.50 | latest `updated_at` kept by the `qualify` at `stg_orders.sql:22`; amount parsed by `parse_amount` at `stg_orders.sql:14` |
+| `fct_orders` | 1 row: `paid_amount` 1339.50, `is_fully_paid` true | payments join at `fct_orders.sql:22` |
+
+Point out that every step comes with its query: that is "cite **and check**". Two of the pitfalls `/init` missed (order versions, amount format) show on one real order, and keeping the *first* row of the file, as the legacy report does, would say `delivered`: wrong. Don't trace the whole lineage here; that is item 4 of Exercise 2.1.
+
+Then (5 min):
 
 ```text
 git log contains only one commit, so there is no history: from reading the code alone, what are the 3 riskiest
