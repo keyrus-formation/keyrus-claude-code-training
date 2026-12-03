@@ -1,7 +1,7 @@
 [project]
 name = "retail-pipeline"
 version = "0.3.0"
-description = "Projet fil rouge de la formation Claude Code — Keyrus"
+description = "Running project for the Claude Code training — Keyrus"
 requires-python = ">=3.10"
 dependencies = [
     "pandas>=2.1",

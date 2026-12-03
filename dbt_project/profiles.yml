@@ -1,5 +1,5 @@
-# Deux cibles : DuckDB (local, par défaut) et Snowflake (environnement de formation).
-# Aucun secret ici : tout passe par des variables d'environnement.
+# Two targets: DuckDB (local, default) and Snowflake (training environment).
+# No secrets here: everything goes through environment variables.
 retailco:
   target: "{{ env_var('DBT_TARGET', 'dev') }}"
   outputs:

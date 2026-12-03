@@ -1,4 +1,4 @@
-"""Extraction : lecture des fichiers bruts déposés par les systèmes sources."""
+"""Extraction: reads the raw files dropped by the source systems."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ SOURCES = ["customers", "orders", "order_lines", "payments", "products"]
 
 
 def read_source(name: str, raw_dir: Path = RAW_DIR) -> pd.DataFrame:
-    """Lit un fichier source en texte brut (aucun typage à ce stade)."""
+    """Reads a source file as raw text (no typing at this stage)."""
     if name not in SOURCES:
-        raise ValueError(f"Source inconnue : {name!r}. Attendu : {SOURCES}")
+        raise ValueError(f"Unknown source: {name!r}. Expected: {SOURCES}")
     path = raw_dir / f"{name}.csv"
     return pd.read_csv(path, dtype=str, keep_default_na=False)
 

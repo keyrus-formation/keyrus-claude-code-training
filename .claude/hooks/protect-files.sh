@@ -1,6 +1,6 @@
 #!/bin/bash
-# PreToolUse (Edit|Write) : interdit toute modification des secrets et des données brutes.
-# Code de sortie 2 = l'action est bloquée et le message stderr est renvoyé à Claude.
+# PreToolUse (Edit|Write): forbids any change to secrets and raw data.
+# Exit code 2 = the action is blocked and the stderr message is sent back to Claude.
 INPUT=$(cat)
 FILE_PATH=$(echo "$INPUT" | jq -r '.tool_input.file_path // empty')
 FILE_PATH="${FILE_PATH//\\//}"
@@ -9,8 +9,8 @@ PROTECTED_PATTERNS=(".env" "data/raw/" ".git/" "profiles.yml")
 
 for pattern in "${PROTECTED_PATTERNS[@]}"; do
   if [[ "$FILE_PATH" == *"$pattern"* ]]; then
-    echo "Bloqué par la politique projet : $FILE_PATH correspond au motif protégé '$pattern'." >&2
-    echo "Les données brutes et les secrets ne se modifient pas depuis Claude Code." >&2
+    echo "Blocked by project policy: $FILE_PATH matches the protected pattern '$pattern'." >&2
+    echo "Raw data and secrets are not modified from Claude Code." >&2
     exit 2
   fi
 done

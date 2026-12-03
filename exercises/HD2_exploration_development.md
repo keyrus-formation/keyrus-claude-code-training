@@ -87,7 +87,7 @@ In the model description, list every intended difference from the legacy query.
 Then implement it and run: cd dbt_project && DBT_PROFILES_DIR=. dbt build --select +dim_customers
 ```
 
-Then pick 5 customers and compare their `nb_orders` and `total_revenue` with what the old logic would give. **Explain every difference.**
+Then pick 5 customers and compare their `order_count` and `total_revenue` with what the old logic would give. **Explain every difference.**
 
 <details>
 <summary><b>Solution — explained</b></summary>
@@ -97,7 +97,7 @@ Then pick 5 customers and compare their `nb_orders` and `total_revenue` with wha
 | Line | Problem | Kind |
 | --- | --- | --- |
 | 10–21 | five correlated subqueries on the same table, one per column | performance |
-| 10 | `nb_orders` counts cancelled orders, `total_revenue` (line 14) excludes them | correctness |
+| 10 | `order_count` counts cancelled orders, `total_revenue` (line 14) excludes them | correctness |
 | 15–18 | `total_paid` reads `raw.orders`, which holds several versions of an order: payments are counted once per version | correctness |
 | 11 | `REPLACE(',', '.')` turns `1 234,50` into `1 234.50`, which `TRY_TO_NUMBER` cannot read: the amount is lost | correctness |
 | 23 | `segment IN ('B2C', 'B2B', 'VIP')` filters nothing: these are all the segments | dead code |
@@ -109,13 +109,13 @@ Then pick 5 customers and compare their `nb_orders` and `total_revenue` with wha
 with customers as (select * from {{ ref('stg_customers') }}),
 orders as (select * from {{ ref('fct_orders') }} where status <> 'cancelled'),
 customer_orders as (
-    select customer_id, count(*) as nb_orders, sum(total_amount) as total_revenue,
+    select customer_id, count(*) as order_count, sum(total_amount) as total_revenue,
            sum(paid_amount) as total_paid, max(order_ts) as last_order_ts
     from orders group by customer_id
 )
 select c.customer_id, upper(c.first_name) || ' ' || upper(c.last_name) as customer_name,
        c.segment, c.city,
-       coalesce(o.nb_orders, 0) as nb_orders, coalesce(o.total_revenue, 0) as total_revenue,
+       coalesce(o.order_count, 0) as order_count, coalesce(o.total_revenue, 0) as total_revenue,
        coalesce(o.total_paid, 0) as total_paid, o.last_order_ts,
        {{ dbt.datediff('o.last_order_ts', 'current_date', 'day') }} as days_since_last_order
 from customers c left join customer_orders o on o.customer_id = c.customer_id
@@ -124,7 +124,7 @@ from customers c left join customer_orders o on o.customer_id = c.customer_id
 Why it is better: one pass over the orders instead of five; `stg_orders` already keeps only the latest version and parses both amount formats (macro `parse_amount`); `dbt.datediff` compiles on both DuckDB and Snowflake.
 
 **Explaining the differences** for your 5 customers — each gap comes from one of these, and the model description must say so:
-- `nb_orders` is **lower**: cancelled orders are no longer counted;
+- `order_count` is **lower**: cancelled orders are no longer counted;
 - `total_revenue` is **higher** for customers with French-format amounts above 1,000: they are no longer lost;
 - `total_paid` is **lower** for customers with updated orders: no more counting per version.
 

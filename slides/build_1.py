@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# HISTORICAL GENERATOR: it produced the first version of this deck.
+# The .pptx has since been edited by hand and patched; the .pptx is the source of truth.
+# Do not run this script: it would overwrite those edits.
 """Half-day 1 deck - Fundamentals, Prompting & Context (Keyrus template).
 
 STORYBOARD (# | section | message | layout | visual | family)

@@ -1,7 +1,7 @@
-"""Configuration centralisée du pipeline.
+"""Central pipeline configuration.
 
-Les secrets (identifiants Snowflake) ne sont JAMAIS écrits ici : ils sont lus
-depuis les variables d'environnement (voir .env.example).
+Secrets (Snowflake credentials) are NEVER written here: they are read
+from environment variables (see .env.example).
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "data" / "raw"
 WAREHOUSE_PATH = ROOT / "data" / "retail.duckdb"
 
-# Taux de change figés pour la formation (1 unité de devise = x EUR)
+# Fixed exchange rates for the training (1 unit of currency = x EUR)
 FX_TO_EUR: dict[str, float] = {
     "EUR": 1.0,
     "USD": 0.92,

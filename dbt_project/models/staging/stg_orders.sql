@@ -1,4 +1,4 @@
--- Une ligne par commande : on garde la version la plus récente (updated_at max).
+-- One row per order: we keep the most recent version (max updated_at).
 with source as (
     select * from {{ source('raw', 'orders') }}
 ),

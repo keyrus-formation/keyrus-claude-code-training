@@ -1,34 +1,34 @@
 ---
 name: data-quality-audit
-description: Audite la qualité d'une table ou d'un fichier de données (nulls, doublons, valeurs hors domaine, dates futures, intégrité référentielle) et propose des tests. Use when the user asks to profile, audit or check the quality of a dataset.
-argument-hint: "[table ou fichier]"
+description: Audits the quality of a data table or file (nulls, duplicates, out-of-domain values, future dates, referential integrity) and proposes tests. Use when the user asks to profile, audit or check the quality of a dataset.
+argument-hint: "[table or file]"
 context: fork
 agent: Explore
 ---
 
-# Audit de qualité de données
+# Data quality audit
 
-Cible : $ARGUMENTS
+Target: $ARGUMENTS
 
-Tu travailles en **lecture seule**. N'affiche jamais plus de 20 lignes de données brutes :
-les données clients sont confidentielles, préfère des agrégats (comptes, min/max, distributions).
+You work **read-only**. Never display more than 20 rows of raw data:
+customer data is confidential, prefer aggregates (counts, min/max, distributions).
 
-## Profilage
+## Profiling
 
-Pour chaque colonne, calcule avec DuckDB (`python -c "import duckdb; …"` sur `data/retail.duckdb`
-ou directement sur le CSV avec `read_csv_auto`) :
-- type inféré, nombre de valeurs nulles ou vides, nombre de valeurs distinctes ;
-- pour les numériques : min, max, nombre de valeurs négatives ;
-- pour les dates : min, max, nombre de dates dans le futur ;
-- pour les textes : formats atypiques (ex. montants `1 234,50`, emails en majuscules).
+For each column, compute with DuckDB (`python -c "import duckdb; …"` on `data/retail.duckdb`
+or directly on the CSV with `read_csv_auto`):
+- inferred type, number of null or empty values, number of distinct values;
+- for numerics: min, max, number of negative values;
+- for dates: min, max, number of dates in the future;
+- for text: unusual formats (e.g. amounts like `1 234,50`, upper-case emails).
 
-## Contrôles métier
+## Business checks
 
-- unicité de la clé présumée (et si doublons : sont-ils exacts ou des versions successives ?) ;
-- intégrité référentielle vers les tables liées ;
-- cohérence entre tables (ex. somme des paiements vs montant de la commande).
+- uniqueness of the presumed key (and if there are duplicates: are they exact copies or successive versions?);
+- referential integrity towards related tables;
+- consistency across tables (e.g. sum of payments vs order amount).
 
-## Restitution
+## Output
 
-Un tableau Markdown : `colonne | problème | nb lignes | sévérité (bloquant / à surveiller) | test proposé`,
-puis le YAML dbt (`data_tests`) ou les fonctions Python (`retail_pipeline/quality.py`) correspondants.
+A Markdown table: `column | problem | row count | severity (blocking / to watch) | proposed test`,
+then the matching dbt YAML (`data_tests`) or Python functions (`retail_pipeline/quality.py`).

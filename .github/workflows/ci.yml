@@ -17,7 +17,7 @@ jobs:
         run: ruff check src tests
       - name: Tests unitaires
         run: pytest -q
-      - name: Données de test + chargement DuckDB
+      - name: Test data + DuckDB load
         run: |
           python scripts/generate_data.py
           python -m retail_pipeline.pipeline

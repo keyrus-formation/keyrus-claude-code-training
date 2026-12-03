@@ -1,3 +1,3 @@
-"""Pipeline de données RetailCo — support de la formation Claude Code (Keyrus)."""
+"""RetailCo data pipeline — material for the Claude Code training (Keyrus)."""
 
 __version__ = "0.3.0"

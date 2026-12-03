@@ -31,7 +31,7 @@ cp solutions/tests/*.py tests/
 mkdir -p app && cp solutions/app/*.py app/
 cp solutions/dbt_project/models/marts/* dbt_project/models/marts/
 mkdir -p dbt_project/tests && cp solutions/dbt_project/tests/* dbt_project/tests/
-pytest -q                                              # 20 passed
+pytest -q                                              # 21 passed
 python -m retail_pipeline.pipeline
 cd dbt_project && DBT_PROFILES_DIR=. dbt build ; cd ..  # PASS=26, 0 errors
 python -m retail_pipeline.churn_model                  # test AUC 0.72 vs 0.65 baseline

@@ -1,8 +1,8 @@
-"""Chargement : DuckDB en local (formation), Snowflake en option.
+"""Loading: DuckDB locally (training), Snowflake as an option.
 
-DuckDB joue le rôle de l'entrepôt pendant les exercices pour que chacun puisse
-travailler sans compte Snowflake. Le même code SQL dbt tourne sur les deux
-(voir dbt_project/profiles.yml).
+DuckDB plays the role of the warehouse during the exercises so that everyone can
+work without a Snowflake account. The same dbt SQL code runs on both
+(see dbt_project/profiles.yml).
 """
 
 from __future__ import annotations
@@ -29,10 +29,10 @@ def load_to_duckdb(tables: dict[str, pd.DataFrame], schema: str = "raw",
 
 
 def load_to_snowflake(tables: dict[str, pd.DataFrame]) -> None:  # pragma: no cover
-    """Chargement Snowflake via write_pandas (nécessite snowflake-connector-python[pandas])."""
+    """Snowflake load via write_pandas (requires snowflake-connector-python[pandas])."""
     settings = SnowflakeSettings()
     if not settings.is_configured:
-        raise RuntimeError("Variables SNOWFLAKE_* absentes : voir .env.example")
+        raise RuntimeError("SNOWFLAKE_* variables missing: see .env.example")
     import snowflake.connector
     from snowflake.connector.pandas_tools import write_pandas
 

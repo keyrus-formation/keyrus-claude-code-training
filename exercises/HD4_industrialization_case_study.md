@@ -69,15 +69,13 @@ Every pair does all the milestones.
 
 | # | Milestone | Topic | Deliverable | ✔ |
 | --- | --- | --- | --- | --- |
-| 1 | **Scoping** (10 min) — ask your questions to the business (the trainer) | common | `docs/cas_pratique.md`: assumptions, definitions, reference date, grain | |
+| 1 | **Scoping** (10 min) — ask your questions to the business (the trainer) | common | `docs/case_study.md`: assumptions, definitions, reference date, grain | |
 | 2 | **Plan** (5 min) — Plan Mode | common | Plan validated by the trainer: models reused, files created, tests | |
 | 3 | **dbt table** (20 min) | data engineering | `marts/mart_customers_at_risk.sql` + YAML (grain, tests); `dbt build` green | |
 | 4 | **Model vs rule** (20 min) | data science | churn scores for today's active customers; how many at-risk customers the model also ranks high | |
 | 5 | **Retention page** (20 min) | front-end | "Customers at risk" section in `app/dashboard.py` + `AppTest` tests | |
 | 6 | **Delivery** (10 min) | common | Branch, `data-reviewer` review, PR described, CI green | |
 | 7 | **Review** (5 min) | common | `/usage` readout; one line added to `CLAUDE.md` or a skill proposed | |
-
-(`cas_pratique` in the file name means "case study"; the name is kept as-is in the sample project.)
 
 Ready-made prompts for milestones 3 to 5 (after your plan is validated):
 

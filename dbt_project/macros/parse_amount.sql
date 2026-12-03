@@ -1,6 +1,6 @@
 {#
-  Convertit un montant texte ('1234.50' ou '1 234,50') en numérique,
-  de façon portable DuckDB / Snowflake. Renvoie NULL si illisible.
+  Converts a text amount ('1234.50' or '1 234,50') to a number,
+  portably across DuckDB / Snowflake. Returns NULL if unreadable.
 #}
 {% macro parse_amount(column) -%}
     {%- if target.type == 'snowflake' -%}
@@ -10,7 +10,7 @@
     {%- endif -%}
 {%- endmacro %}
 
-{# Schéma personnalisé : garde les noms de schéma tels quels (staging, marts) #}
+{# Custom schema: keeps schema names as they are (staging, marts) #}
 {% macro generate_schema_name(custom_schema_name, node) -%}
     {%- if custom_schema_name is none -%}{{ target.schema }}{%- else -%}{{ custom_schema_name | trim }}{%- endif -%}
 {%- endmacro %}

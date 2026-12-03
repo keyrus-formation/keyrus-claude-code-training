@@ -1,5 +1,5 @@
--- Test singulier : la somme payée dans fct_orders doit égaler la somme des paiements bruts.
--- Détecte toute réintroduction d'un fan-out ou d'une perte de lignes. Renvoie une ligne si KO.
+-- Singular test: the amount paid in fct_orders must equal the sum of the raw payments.
+-- Catches any reintroduced fan-out or lost rows. Returns a row on failure.
 with fact as (
     select sum(paid_amount) as total from {{ ref('fct_orders') }}
 ),

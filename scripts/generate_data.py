@@ -1,12 +1,12 @@
-"""Génère le jeu de données fictif « RetailCo » utilisé pendant la formation.
+"""Generate the fictional "RetailCo" dataset used during the training.
 
-Les données sont volontairement imparfaites (doublons, formats de montants
-français, valeurs manquantes, dates futures, montants négatifs) pour servir
-de support aux exercices de qualité de données et de debugging.
+The data is deliberately imperfect (duplicates, French-format amounts,
+missing values, future dates, negative amounts): it is the material for
+the data-quality and debugging exercises.
 
-Usage :
-    python scripts/generate_data.py            # écrit dans data/raw/
-    python scripts/generate_data.py --seed 7   # autre tirage reproductible
+Usage:
+    python scripts/generate_data.py            # writes to data/raw/
+    python scripts/generate_data.py --seed 7   # another reproducible draw
 """
 
 from __future__ import annotations
@@ -27,10 +27,10 @@ CITIES = ["Paris", "Lyon", "Marseille", "Lille", "Nantes", "Bordeaux", "Toulouse
           "Strasbourg", "Bruxelles", "Genève"]
 SEGMENTS = ["B2C", "B2B", "VIP"]
 CATEGORIES = {
-    "Épicerie": [("Café grains 1kg", 18.90), ("Thé vert bio", 7.50), ("Chocolat noir", 3.20)],
-    "Maison": [("Bougie parfumée", 24.00), ("Plaid laine", 59.90), ("Vase céramique", 34.50)],
-    "High-Tech": [("Casque audio", 129.00), ("Chargeur USB-C", 19.99), ("Enceinte BT", 79.00)],
-    "Sport": [("Tapis de yoga", 29.90), ("Gourde inox", 22.00), ("Haltères 2x5kg", 45.00)],
+    "Grocery": [("Coffee beans 1kg", 18.90), ("Organic green tea", 7.50), ("Dark chocolate", 3.20)],
+    "Home": [("Scented candle", 24.00), ("Wool throw", 59.90), ("Ceramic vase", 34.50)],
+    "High-Tech": [("Headphones", 129.00), ("USB-C charger", 19.99), ("Bluetooth speaker", 79.00)],
+    "Sport": [("Yoga mat", 29.90), ("Steel water bottle", 22.00), ("Dumbbells 2x5kg", 45.00)],
 }
 CHANNELS = ["web", "app", "store"]
 CURRENCIES = ["EUR"] * 8 + ["USD", "CHF"]
@@ -38,7 +38,7 @@ PAYMENT_METHODS = ["card", "paypal", "transfer", "voucher"]
 
 
 def fr_amount(x: float) -> str:
-    """Formate un montant à la française : '1 234,50'."""
+    """Format an amount the French way: '1 234,50'."""
     s = f"{x:,.2f}"  # 1,234.50
     return s.replace(",", " ").replace(".", ",")
 
@@ -99,9 +99,9 @@ def main(seed: int, n_customers: int, n_orders: int) -> None:
         fn, ln = rng.choice(FIRST_NAMES), rng.choice(LAST_NAMES)
         email = f"{fn.lower()}.{ln.lower()}{i}@example.com"
         if rng.random() < 0.04:
-            email = ""  # email manquant
+            email = ""  # missing email
         elif rng.random() < 0.05:
-            email = email.upper()  # casse incohérente
+            email = email.upper()  # inconsistent case
         signup = date(2023, 1, 1) + timedelta(days=rng.randint(0, 900))
         customers.append({
             "customer_id": f"C{i:05d}",
@@ -112,7 +112,7 @@ def main(seed: int, n_customers: int, n_orders: int) -> None:
             "segment": rng.choice(SEGMENTS),
             "signup_date": signup.isoformat(),
         })
-    # doublons exacts de clients (problème classique d'extraction CRM)
+    # exact duplicate customers (a classic CRM extraction problem)
     customers += rng.sample(customers, k=max(1, n_customers // 50))
     with open(RAW_DIR / "customers.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(customers[0]))
@@ -139,19 +139,19 @@ def main(seed: int, n_customers: int, n_orders: int) -> None:
         total = 0.0
         for ln_no in range(1, n_lines + 1):
             p = rng.choice(products)
-            qty = rng.randint(1, 3) if rng.random() > 0.12 else rng.randint(6, 20)  # paniers B2B
+            qty = rng.randint(1, 3) if rng.random() > 0.12 else rng.randint(6, 20)  # B2B baskets
             price = float(p["unit_price_eur"])
             total += qty * price
             order_lines.append({"order_id": oid, "line_number": ln_no,
                                 "product_id": p["product_id"], "quantity": qty,
                                 "unit_price": f"{price:.2f}"})
         if rng.random() < 0.01:
-            total = -total  # montant négatif (bug source)
+            total = -total  # negative amount (source bug)
         amount = fr_amount(total) if rng.random() < 0.3 else f"{total:.2f}"
         if rng.random() < 0.01:
-            amount = ""  # montant manquant
+            amount = ""  # missing amount
         if rng.random() < 0.005:
-            ts = datetime(2031, 1, 1)  # date dans le futur
+            ts = datetime(2031, 1, 1)  # date in the future
         orders.append({
             "order_id": oid,
             "customer_id": cust,
@@ -162,7 +162,7 @@ def main(seed: int, n_customers: int, n_orders: int) -> None:
             "total_amount": amount,
             "updated_at": (ts + timedelta(hours=rng.randint(0, 48))).strftime("%Y-%m-%d %H:%M:%S"),
         })
-        # paiements : parfois fractionnés en 2 (ce qui piège les jointures)
+        # payments: sometimes split in 2 (which traps joins)
         if status != "cancelled":
             if rng.random() < 0.15:
                 half = round(total / 2, 2)
@@ -177,7 +177,7 @@ def main(seed: int, n_customers: int, n_orders: int) -> None:
                                  "method": rng.choice(PAYMENT_METHODS), "amount": f"{total:.2f}",
                                  "paid_at": ts.strftime("%Y-%m-%d %H:%M:%S")})
 
-    # mises à jour : certaines commandes réapparaissent avec un statut plus récent
+    # updates: some orders reappear with a more recent status
     updates = []
     for o in rng.sample(orders, k=n_orders // 20):
         u = dict(o)
@@ -195,9 +195,9 @@ def main(seed: int, n_customers: int, n_orders: int) -> None:
             w.writeheader()
             w.writerows(rows)
 
-    print(f"OK : {len(products)} produits, {len(customers)} clients, "
-          f"{len(all_orders)} lignes commandes, {len(order_lines)} lignes articles, "
-          f"{len(payments)} paiements → {RAW_DIR}")
+    print(f"OK: {len(products)} products, {len(customers)} customers, "
+          f"{len(all_orders)} order rows, {len(order_lines)} order lines, "
+          f"{len(payments)} payments -> {RAW_DIR}")
 
 
 if __name__ == "__main__":

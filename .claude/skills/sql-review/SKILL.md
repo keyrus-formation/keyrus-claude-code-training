@@ -1,27 +1,27 @@
 ---
 name: sql-review
-description: Relit une requête SQL ou un modèle dbt et signale les bugs de logique, problèmes de performance Snowflake et écarts aux conventions. Use when the user asks to review, audit or optimize SQL.
-argument-hint: "[fichier.sql]"
+description: Reviews a SQL query or dbt model and flags logic bugs, Snowflake performance problems and deviations from conventions. Use when the user asks to review, audit or optimize SQL.
+argument-hint: "[file.sql]"
 disable-model-invocation: true
 ---
 
-# Revue SQL
+# SQL review
 
-Fichier à relire : $ARGUMENTS
+File to review: $ARGUMENTS
 
-Diff récent sur ce fichier :
+Recent diff on this file:
 !`git diff HEAD -- $ARGUMENTS 2>/dev/null | head -200`
 
-Vérifie, dans cet ordre, et cite chaque fois la ligne concernée :
+Check, in this order, and each time quote the line concerned:
 
-1. **Exactitude** : grain du résultat, *fan-out* des jointures, `left join` filtré dans le `where`
-   (qui devient un `inner join`), `count(*)` vs `count(distinct)`, gestion des `null`
-   (`<>` exclut les null), dédoublonnage (version la plus récente ?), fuseaux horaires.
-2. **Performance Snowflake** : sous-requêtes corrélées, `select *` sur de grosses tables,
-   fonctions sur colonnes filtrées (empêche le pruning), `order by` inutile, `distinct` qui masque un bug de jointure,
-   jointures non équi-jointures.
-3. **Lisibilité** : CTE nommées, alias explicites, pas de nombres magiques, commentaires sur les règles métier.
-4. **Sécurité** : pas d'identifiants en dur, pas de données personnelles exposées inutilement.
+1. **Correctness**: grain of the result, join *fan-out*, `left join` filtered in the `where`
+   (which turns it into an `inner join`), `count(*)` vs `count(distinct)`, `null` handling
+   (`<>` excludes nulls), deduplication (most recent version?), time zones.
+2. **Snowflake performance**: correlated subqueries, `select *` on large tables,
+   functions on filtered columns (prevents pruning), useless `order by`, `distinct` hiding a join bug,
+   non-equi joins.
+3. **Readability**: named CTEs, explicit aliases, no magic numbers, comments on business rules.
+4. **Security**: no hard-coded credentials, no personal data exposed needlessly.
 
-Restitue un tableau `sévérité | ligne | problème | correction proposée`, puis la requête corrigée.
-Ne modifie pas le fichier sans accord explicite.
+Output a table `severity | line | problem | proposed fix`, then the corrected query.
+Do not modify the file without explicit agreement.

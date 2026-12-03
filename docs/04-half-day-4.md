@@ -168,15 +168,13 @@ Every pair does every milestone: the case study uses the three topics of the tra
 
 | Milestone | Indicative time | Topic | Expected | Theme |
 | --- | --- | --- | --- | --- |
-| 1. Scoping | 10 min | common | Questions to the "business" (the trainer), assumptions written in `docs/cas_pratique.md`: reference date, statuses retained, grain | 2 |
+| 1. Scoping | 10 min | common | Questions to the "business" (the trainer), assumptions written in `docs/case_study.md`: reference date, statuses retained, grain | 2 |
 | 2. Plan | 5 min | common | Plan Mode: existing models reused, new files, planned tests. Plan validated by the trainer | 2, 3 |
 | 3. dbt table | 20 min | data engineering | `marts/mart_customers_at_risk.sql` + documented and tested YAML, `dbt build` green | 4, 5 |
 | 4. Model vs rule | 20 min | data science | `churn_model.py` `main()`: time-validated metrics, scores without PII, overlap with the rule | 4, 5, 8 |
 | 5. Retention page | 20 min | front-end | "Customers at risk" section in the dashboard + `AppTest` tests, no email on screen | 4, 5, 8 |
 | 6. Delivery | 10 min | common | Branch, `data-reviewer` review, PR with description, CI green | 7 |
 | 7. Cost review | 5 min | common | `/usage` readout for the session, one improvement to `CLAUDE.md` or one proposed skill | 6, 8 |
-
-(`docs/cas_pratique.md` is the file name used in the sample project, kept as-is; "cas pratique" means "case study".)
 
 ### "Business" answers (give only if asked — that is the point of milestone 1)
 

@@ -1,6 +1,6 @@
-"""Contrôles de qualité de données exécutés après la transformation.
+"""Data quality checks run after the transformation.
 
-Volontairement incomplet : l'exercice J3 consiste à le compléter avec Claude Code.
+Deliberately incomplete: the HD3 exercise is to complete it with Claude Code.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ def check_not_null(df: pd.DataFrame, column: str) -> CheckResult:
     return CheckResult(f"not_null({column})", nulls == 0, nulls)
 
 
-# TODO (exercice J3) :
+# TODO (HD3 exercise):
 #   - check_accepted_values(df, column, values)
 #   - check_range(df, column, min_value, max_value)
 #   - check_no_future_dates(df, column)

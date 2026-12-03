@@ -1,7 +1,7 @@
--- Clients à risque de départ (cas pratique J4).
--- Grain : une ligne par client (customer_id), tous les clients.
--- Règle métier : aucune commande non annulée depuis > 90 jours (> 60 pour les VIP)
--- ET au moins 2 commandes non annulées dans les 365 jours précédant as_of_date.
+-- Customers at risk of churning (HD4 case study).
+-- Grain: one row per customer (customer_id), all customers.
+-- Business rule: no non-cancelled order for > 90 days (> 60 for VIPs)
+-- AND at least 2 non-cancelled orders in the 365 days before as_of_date.
 {% set as_of_date = var('as_of_date', '2026-09-01') %}
 
 with customers as (
@@ -16,7 +16,7 @@ orders as (
         total_amount
     from {{ ref('fct_orders') }}
     where status in ('delivered', 'shipped', 'returned')
-      and cast(order_ts as date) <= cast('{{ as_of_date }}' as date)   -- ignore les dates futures
+      and cast(order_ts as date) <= cast('{{ as_of_date }}' as date)   -- ignores future dates
 ),
 
 per_customer as (

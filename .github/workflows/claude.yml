@@ -1,6 +1,6 @@
-# Claude répond aux mentions @claude dans les issues et les PR, et relit chaque PR.
-# Prérequis : application GitHub Claude installée + secret ANTHROPIC_API_KEY
-# (ou CLAUDE_CODE_OAUTH_TOKEN via `claude setup-token`). Raccourci : /install-github-app
+# Claude answers @claude mentions in issues and PRs, and reviews every PR.
+# Prerequisites: Claude GitHub app installed + ANTHROPIC_API_KEY secret
+# (or CLAUDE_CODE_OAUTH_TOKEN via `claude setup-token`). Shortcut: /install-github-app
 name: Claude Code
 on:
   issue_comment:
@@ -47,10 +47,10 @@ jobs:
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           prompt: |
-            Relis la PR ${{ github.repository }}#${{ github.event.pull_request.number }}
-            en suivant les conventions de CLAUDE.md et la checklist de .claude/skills/sql-review/SKILL.md.
-            Concentre-toi sur : fan-out des jointures, grain des modèles dbt, tests manquants,
-            données client exposées. Poste un commentaire de synthèse en français.
+            Review PR ${{ github.repository }}#${{ github.event.pull_request.number }}
+            following the conventions in CLAUDE.md and the checklist in .claude/skills/sql-review/SKILL.md.
+            Focus on: join fan-out, dbt model grain, missing tests,
+            exposed customer data. Post a summary comment in English.
           claude_args: |
             --max-turns 10
             --allowedTools "Read,Grep,Glob,Bash(git diff *),Bash(gh pr comment *),Bash(gh pr diff *)"

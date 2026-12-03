@@ -1,7 +1,7 @@
-"""Rapport mensuel du chiffre d'affaires par catégorie (remplace legacy_report.py).
+"""Monthly revenue by category (replaces legacy_report.py).
 
-Même résultat que l'historique, calculé en une requête DuckDB vectorisée
-(≈ 90 s → < 1 s sur le jeu de formation).
+Same result as the legacy report, computed in one vectorised DuckDB query
+(≈ 90 s → < 1 s on the training dataset).
 
     python -m retail_pipeline.monthly_report data/raw
 """
@@ -19,15 +19,15 @@ with raw_orders as (
     select *, row_number() over () as file_row
     from read_csv('{raw}/orders.csv', all_varchar = true, header = true)
 ),
-orders as (                           -- comme l'historique : 1re occurrence dans le fichier
+orders as (                           -- like the legacy report: first occurrence in the file
     select order_id, status, order_ts
     from raw_orders
     qualify row_number() over (partition by order_id order by file_row) = 1
 )
 select
-    substr(o.order_ts, 1, 7)                                    as mois,
-    p.category                                                  as categorie,
-    round(sum(cast(l.quantity as integer) * cast(l.unit_price as double)), 2) as ca
+    substr(o.order_ts, 1, 7)                                    as month,
+    p.category                                                  as category,
+    round(sum(cast(l.quantity as integer) * cast(l.unit_price as double)), 2) as revenue
 from read_csv('{raw}/order_lines.csv', all_varchar = true, header = true) l
 join orders o using (order_id)
 join read_csv('{raw}/products.csv', all_varchar = true, header = true) p using (product_id)
@@ -38,7 +38,7 @@ order by 1, 2
 
 
 def monthly_revenue_by_category(raw_dir: Path) -> pd.DataFrame:
-    """CA mensuel par catégorie, commandes annulées exclues."""
+    """Monthly revenue by category, cancelled orders excluded."""
     return duckdb.sql(QUERY.format(raw=Path(raw_dir).as_posix())).df()
 
 

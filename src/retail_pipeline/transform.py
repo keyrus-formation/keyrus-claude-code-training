@@ -1,7 +1,7 @@
-"""Transformations : nettoyage et typage des données brutes.
+"""Transformations: cleaning and typing of the raw data.
 
-NOTE FORMATEUR : ce module contient des bugs volontaires (voir
-exercises/HD3_testing_debugging_integrations.md). Ne pas corriger avant la session.
+TRAINER NOTE: this module contains deliberate bugs (see
+exercises/HD3_testing_debugging_integrations.md). Do not fix them before the session.
 """
 
 from __future__ import annotations
@@ -12,10 +12,10 @@ from .config import FX_TO_EUR
 
 
 def parse_amount(value: str) -> float | None:
-    """Convertit un montant texte en float.
+    """Converts a text amount to a float.
 
-    Accepte '1234.50' et le format français '1 234,50'.
-    Retourne None si la valeur est vide ou illisible.
+    Accepts '1234.50' and the French format '1 234,50'.
+    Returns None if the value is empty or unreadable.
     """
     if value is None or value == "":
         return None
@@ -35,16 +35,16 @@ def clean_customers(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def clean_orders(df: pd.DataFrame) -> pd.DataFrame:
-    """Nettoie les commandes et ne garde que la dernière version de chaque commande."""
+    """Cleans the orders and keeps only the latest version of each order."""
     out = df.copy()
     out["order_ts"] = pd.to_datetime(out["order_ts"])
     out["updated_at"] = pd.to_datetime(out["updated_at"])
     out["total_amount"] = out["total_amount"].map(parse_amount)
 
-    # Dédoublonnage : une commande peut apparaître plusieurs fois (mises à jour CDC)
+    # Deduplication: an order can appear several times (CDC updates)
     out = out.sort_values("updated_at").drop_duplicates("order_id", keep="first")
 
-    # Conversion en euros
+    # Conversion to euros
     out["total_amount_eur"] = out.apply(
         lambda r: r["total_amount"] / FX_TO_EUR[r["currency"]]
         if r["total_amount"] is not None else None,
@@ -61,7 +61,7 @@ def clean_payments(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_order_facts(orders: pd.DataFrame, payments: pd.DataFrame) -> pd.DataFrame:
-    """Une ligne par commande, avec le montant payé."""
+    """One row per order, with the amount paid."""
     facts = orders.merge(
         payments[["order_id", "amount"]].rename(columns={"amount": "paid_amount"}),
         on="order_id",

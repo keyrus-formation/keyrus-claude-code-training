@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# HISTORICAL GENERATOR: it produced the first version of this deck.
+# The .pptx has since been edited by hand and patched; the .pptx is the source of truth.
+# Do not run this script: it would overwrite those edits.
 # Half-day 4 deck, Keyrus template. Run: python slides/build_4.py
 # STORYBOARD (# | section | message | layout | form | family)
 #  1 cover | AI_Cover_Dark
@@ -236,7 +239,7 @@ add_hub(s, "At-risk customers", [("dbt table", "mart_customers_at_risk, for BI")
         icons=["database", "file-text", "lock"], family="yellow")
 
 s = slide("yellow", "Exercise 4.2: six milestones in 95 minutes", "EXERCISE 4.2 - 95 min - pairs",
-          "Indicative timings. Milestone 1 (10 min): questions to the 'business' (the trainer); assumptions written in docs/cas_pratique.md ('cas pratique' means case study; file name kept from the sample project): reference date, statuses retained, grain. Milestone 2 (15 min): Plan Mode; walk around the pairs and REFUSE a plan without tests or an explicit grain. Milestone 3 (25 min): dbt model + YAML, dbt build green (mart_customers_at_risk). Milestone 4 (20 min): Python export + pytest, pseudonymized email (export_at_risk.py). Milestone 5 (15 min): branch, data-reviewer review, PR with description, CI green. Milestone 6 (5 min): /usage readout and one CLAUDE.md improvement or skill proposal.")
+          "Indicative timings. Milestone 1 (10 min): questions to the 'business' (the trainer); assumptions written in docs/case_study.md ('cas pratique' means case study; file name kept from the sample project): reference date, statuses retained, grain. Milestone 2 (15 min): Plan Mode; walk around the pairs and REFUSE a plan without tests or an explicit grain. Milestone 3 (25 min): dbt model + YAML, dbt build green (mart_customers_at_risk). Milestone 4 (20 min): Python export + pytest, pseudonymized email (export_at_risk.py). Milestone 5 (15 min): branch, data-reviewer review, PR with description, CI green. Milestone 6 (5 min): /usage readout and one CLAUDE.md improvement or skill proposal.")
 add_timeline(s, [("10 min", "1. Scoping", "Questions, assumptions"), ("15 min", "2. Plan", "Plan Mode, validated"),
                  ("25 min", "3. dbt model", "Tested YAML, build green"), ("20 min", "4. Your track", "Export, model or app"),
                  ("15 min", "5. Delivery", "Branch, review, PR, CI"), ("5 min", "6. Cost", "/usage, CLAUDE.md")],

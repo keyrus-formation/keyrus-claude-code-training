@@ -1,9 +1,9 @@
--- Dimension clients enrichie de la valeur vie client (migration de sql/legacy/customer_ltv.sql).
--- Grain : une ligne par client (customer_id).
--- Écarts assumés vs la requête historique (validés avec le métier) :
---   * nb_orders exclut désormais les commandes annulées (cohérent avec total_revenue) ;
---   * total_paid n'est plus gonflé par les versions multiples de commandes (stg_orders dédoublonné) ;
---   * les montants au format '1 234,50' ne sont plus perdus (macro parse_amount).
+-- Customer dimension enriched with customer lifetime value (migration of sql/legacy/customer_ltv.sql).
+-- Grain: one row per customer (customer_id).
+-- Accepted differences vs the legacy query (validated with the business):
+--   * order_count now excludes cancelled orders (consistent with total_revenue);
+--   * total_paid is no longer inflated by multiple order versions (stg_orders deduplicated);
+--   * amounts in the '1 234,50' format are no longer lost (parse_amount macro).
 with customers as (
     select * from {{ ref('stg_customers') }}
 ),
@@ -16,7 +16,7 @@ orders as (
 customer_orders as (
     select
         customer_id,
-        count(*)            as nb_orders,
+        count(*)            as order_count,
         sum(total_amount)   as total_revenue,
         sum(paid_amount)    as total_paid,
         max(order_ts)       as last_order_ts
@@ -29,7 +29,7 @@ select
     upper(c.first_name) || ' ' || upper(c.last_name)  as customer_name,
     c.segment,
     c.city,
-    coalesce(o.nb_orders, 0)                           as nb_orders,
+    coalesce(o.order_count, 0)                           as order_count,
     coalesce(o.total_revenue, 0)                       as total_revenue,
     coalesce(o.total_paid, 0)                          as total_paid,
     o.last_order_ts,

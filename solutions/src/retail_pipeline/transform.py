@@ -1,4 +1,4 @@
-"""Transformations : nettoyage et typage des données brutes (version corrigée)."""
+"""Transformations: cleaning and typing of the raw data (fixed version)."""
 
 from __future__ import annotations
 
@@ -8,14 +8,14 @@ import pandas as pd
 
 from .config import FX_TO_EUR
 
-_SPACES = re.compile(r"[\s  ]")  # espace, insécable, insécable fine
+_SPACES = re.compile(r"[\s  ]")  # space, no-break space, narrow no-break space
 
 
 def parse_amount(value: str | None) -> float | None:
-    """Convertit un montant texte en float.
+    """Converts a text amount to a float.
 
-    Accepte '1234.50' et le format français '1 234,50' (espaces ou espaces
-    insécables comme séparateurs de milliers). Retourne None si vide ou illisible.
+    Accepts '1234.50' and the French format '1 234,50' (spaces or no-break
+    spaces as thousands separators). Returns None if empty or unreadable.
     """
     if value is None:
         return None
@@ -38,16 +38,16 @@ def clean_customers(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def clean_orders(df: pd.DataFrame) -> pd.DataFrame:
-    """Nettoie les commandes et ne garde que la dernière version de chaque commande."""
+    """Cleans the orders and keeps only the latest version of each order."""
     out = df.copy()
     out["order_ts"] = pd.to_datetime(out["order_ts"])
     out["updated_at"] = pd.to_datetime(out["updated_at"])
     out["total_amount"] = out["total_amount"].map(parse_amount).astype("Float64")
 
-    # Correctif 1 : garder la version la PLUS RÉCENTE de chaque commande
+    # Fix 1: keep the MOST RECENT version of each order
     out = out.sort_values("updated_at").drop_duplicates("order_id", keep="last")
 
-    # Correctif 2 : FX_TO_EUR = valeur d'une unité de devise en EUR → multiplier (vectorisé)
+    # Fix 2: FX_TO_EUR = value of one unit of currency in EUR → multiply (vectorised)
     out["total_amount_eur"] = out["total_amount"] * out["currency"].map(FX_TO_EUR)
     return out.reset_index(drop=True)
 
@@ -60,8 +60,8 @@ def clean_payments(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_order_facts(orders: pd.DataFrame, payments: pd.DataFrame) -> pd.DataFrame:
-    """Une ligne par commande, avec le montant total payé."""
-    # Correctif 3 : agréger les paiements au grain commande AVANT la jointure (fan-out)
+    """One row per order, with the total amount paid."""
+    # Fix 3: aggregate payments to the order grain BEFORE the join (fan-out)
     paid = (
         payments.groupby("order_id", as_index=False)["amount"].sum()
         .rename(columns={"amount": "paid_amount"})

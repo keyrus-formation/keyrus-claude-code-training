@@ -1,13 +1,13 @@
--- Valeur vie client (LTV) — requête historique Snowflake, exécutée chaque nuit.
--- Problèmes connus : lente (sous-requêtes corrélées), double comptage suspecté,
--- personne ne sait pourquoi le filtre sur 'VIP' est là.
--- Support des exercices J2 (refactoring en modèle dbt) et J3 (debugging).
+-- Customer lifetime value (LTV) — legacy Snowflake query, run every night.
+-- Known problems: slow (correlated subqueries), suspected double counting,
+-- nobody knows why the 'VIP' filter is there.
+-- Material for the HD2 (refactoring into a dbt model) and HD3 (debugging) exercises.
 
 SELECT
     c.customer_id,
     UPPER(c.first_name) || ' ' || UPPER(c.last_name) AS customer_name,
     c.segment,
-    (SELECT COUNT(*) FROM raw.orders o WHERE o.customer_id = c.customer_id) AS nb_orders,
+    (SELECT COUNT(*) FROM raw.orders o WHERE o.customer_id = c.customer_id) AS order_count,
     (SELECT SUM(TRY_TO_NUMBER(REPLACE(o.total_amount, ',', '.'), 12, 2))
        FROM raw.orders o
       WHERE o.customer_id = c.customer_id

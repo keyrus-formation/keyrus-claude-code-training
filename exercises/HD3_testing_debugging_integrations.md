@@ -48,10 +48,10 @@ The fixed `fct_orders.sql`, simplified (full file in `solutions/dbt_project/mode
 ```sql
 with orders as (select * from {{ ref('stg_orders') }}),
 payments_per_order as (          -- one row per order BEFORE joining: no fan-out
-    select order_id, sum(amount) as paid_amount, count(*) as nb_payments
+    select order_id, sum(amount) as paid_amount, count(*) as payment_count
     from {{ ref('stg_payments') }} group by order_id
 )
-select o.*, coalesce(p.paid_amount, 0) as paid_amount, coalesce(p.nb_payments, 0) as nb_payments,
+select o.*, coalesce(p.paid_amount, 0) as paid_amount, coalesce(p.payment_count, 0) as payment_count,
        coalesce(p.paid_amount, 0) >= o.total_amount as is_fully_paid
 from orders o left join payments_per_order p on p.order_id = o.order_id
 ```
@@ -190,7 +190,7 @@ Choose one. Each option has a ready answer below.
 
 **B. A `Stop` hook** that runs `pytest -q` at the end of each Claude response and, on failure, sends the failing tests back to Claude (exit code 2). What happens if the tests stay red? (The JSON received by the hook contains `stop_hook_active`.)
 
-**C. A non-interactive script** `scripts/nightly_quality.sh` that calls `claude -p` in `dontAsk` mode with a tool allowlist to produce `reports/qualite.md` (a French file name from the sample project, kept as-is).
+**C. A non-interactive script** `scripts/nightly_quality.sh` that calls `claude -p` in `dontAsk` mode with a tool allowlist to produce `reports/quality.md`.
 
 **D. The dbt MCP server.** Prerequisite: `uv` installed. Plug it in, then use it to produce the matrix "model → tests → untested columns":
 
@@ -255,7 +255,7 @@ The answer to the question: if the tests stay red, Claude would be sent back for
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p reports
-claude -p "Run /data-quality-audit data/raw/orders.csv and write the report to reports/qualite.md" \
+claude -p "Run /data-quality-audit data/raw/orders.csv and write the report to reports/quality.md" \
   --permission-mode dontAsk \
   --allowedTools "Read" "Grep" "Glob" "Edit(./reports/**)" "Bash(python *)" \
   --output-format json > reports/run.json

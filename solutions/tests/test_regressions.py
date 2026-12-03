@@ -1,4 +1,4 @@
-"""Tests de non-régression des 4 bugs trouvés en J3. Chacun échoue sur le code d'origine."""
+"""Regression tests for the 4 bugs found in HD3. Each one fails on the original code."""
 
 import pandas as pd
 import pytest
@@ -10,7 +10,7 @@ from retail_pipeline.transform import build_order_facts, clean_orders, parse_amo
     "raw, expected",
     [
         ("1 234,50", 1234.50),
-        ("1 234,50", 1234.50),   # espace insécable (export Excel)
+        ("1 234,50", 1234.50),   # no-break space (Excel export)
         ("12 345 678,90", 12345678.90),
         ("1234.50", 1234.50),
         ("  ", None),

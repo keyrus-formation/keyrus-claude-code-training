@@ -2,7 +2,7 @@ version: 2
 
 models:
   - name: stg_orders
-    description: Commandes typées, dédoublonnées sur la dernière version.
+    description: Typed orders, deduplicated on the latest version.
     columns:
       - name: order_id
         data_tests: [unique, not_null]

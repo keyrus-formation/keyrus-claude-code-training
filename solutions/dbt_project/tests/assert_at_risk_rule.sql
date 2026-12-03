@@ -1,4 +1,4 @@
--- Vérifie la règle métier ligne à ligne et l'absence de délai négatif. Renvoie les lignes en erreur.
+-- Checks the business rule row by row and that no delay is negative. Returns the failing rows.
 select *
 from {{ ref('mart_customers_at_risk') }}
 where days_since_last_order < 0

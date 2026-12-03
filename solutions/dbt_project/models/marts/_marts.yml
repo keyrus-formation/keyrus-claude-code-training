@@ -2,10 +2,10 @@ version: 2
 
 models:
   - name: fct_orders
-    description: "Faits commandes. Grain : une ligne par commande. Paiements agrégés par commande."
+    description: "Order facts. Grain: one row per order. Payments aggregated per order."
     columns:
       - name: order_id
-        description: Clé primaire (grain).
+        description: Primary key (grain).
         data_tests: [unique, not_null]
       - name: customer_id
         data_tests:
@@ -13,11 +13,11 @@ models:
               arguments:
                 to: ref('stg_customers')
                 field: customer_id
-      - name: nb_payments
-        description: Nombre de paiements (0, 1 ou 2 pour un paiement fractionné).
+      - name: payment_count
+        description: Number of payments (0, 1, or 2 for a split payment).
 
   - name: dim_customers
-    description: "Clients avec valeur vie client. Grain : une ligne par client."
+    description: "Customers with customer lifetime value. Grain: one row per customer."
     columns:
       - name: customer_id
         data_tests: [unique, not_null]

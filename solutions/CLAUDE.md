@@ -1,35 +1,35 @@
-# RetailCo — pipeline data (Python + dbt, DuckDB en dev / Snowflake en recette)
+# RetailCo — data pipeline (Python + dbt, DuckDB in dev / Snowflake in test)
 
-Projet fil rouge Keyrus. Données de ventes fictives d'un distributeur (clients, commandes, paiements).
+Keyrus training project. Fictional sales data of a retailer (customers, orders, payments, products).
 
-## Commandes
-- Installer : `pip install -e ".[dev]"`
-- Tests Python : `pytest -q` — lint : `ruff check src tests`
-- Recharger l'entrepôt local : `python scripts/generate_data.py && python -m retail_pipeline.pipeline`
-- dbt : `cd dbt_project && DBT_PROFILES_DIR=. dbt build --select <modele>+` (cible DuckDB par défaut)
-- Snowflake : ajouter `--target snowflake`, **uniquement après accord explicite**
+## Commands
+- Install: `pip install -e ".[dev,app,ds]"`
+- Python tests: `pytest -q` — lint: `ruff check src tests`
+- Reload the local warehouse: `python scripts/generate_data.py && python -m retail_pipeline.pipeline`
+- dbt: `cd dbt_project && DBT_PROFILES_DIR=. dbt build --select <model>+` (DuckDB target by default)
+- Snowflake: add `--target snowflake`, **only after explicit approval**
 
 ## Architecture
-- `src/retail_pipeline/` : extract (CSV brut, tout en texte) → transform → quality → load (DuckDB/Snowflake)
-- `dbt_project/models/staging` (vues, typage + dédoublonnage) → `marts` (tables, logique métier)
-- Les transformations « officielles » vivent dans dbt ; le Python sert à l'ingestion et aux contrôles.
+- `src/retail_pipeline/`: extract (raw CSV, all text) → transform → quality → load (DuckDB/Snowflake)
+- `dbt_project/models/staging` (views: typing + deduplication) → `marts` (tables: business logic)
+- The "official" transformations live in dbt; Python is for ingestion and checks.
 
-## Pièges métier connus (IMPORTANT)
-- Montants sources en deux formats : `1234.50` et français `1 234,50` (espace = séparateur de milliers).
-- `orders` contient plusieurs versions d'une même commande (CDC) : garder la plus récente (`updated_at` max).
-- Une commande peut avoir 2 paiements (carte + bon d'achat) : agréger `payments` par `order_id` avant toute jointure.
-- `FX_TO_EUR[devise]` = valeur d'une unité de devise en EUR : montant_eur = montant × taux.
-- Dates futures et montants négatifs existent dans la source : les signaler, ne pas les supprimer en silence.
+## Business pitfalls (IMPORTANT)
+- Source amounts come in two formats: `1234.50` and French `1 234,50` (space = thousands separator).
+- `orders.csv` holds several versions of the same order (change data capture): keep the latest (`updated_at` max).
+- An order can have 2 payments (card + voucher): aggregate `payments` by `order_id` before any join.
+- Orders are in EUR, USD or CHF. `FX_TO_EUR[currency]` = value of one unit in EUR: amount_eur = amount × rate.
+- Future dates and negative amounts exist in the source: flag them, never delete them silently.
 
 ## Conventions
-- Toute correction de bug = un test de non-régression qui échoue avant le correctif.
-- Modèles dbt : grain dans la description, `unique` + `not_null` sur la clé, SQL portable via `macros/`.
-- Python : typage, docstrings en français, pas d'`iterrows`, `logging` plutôt que `print`.
-- Commits : `type(scope): message` (feat, fix, refactor, test, docs), en français.
+- Every bug fix = a regression test that fails before the fix.
+- dbt models: grain in the description, `unique` + `not_null` on the key, portable SQL via `macros/`.
+- Python: type hints, docstrings, no `iterrows`, `logging` rather than `print`.
+- Commits: `type(scope): message` (feat, fix, refactor, test, docs).
 
-## Sécurité
-- Ne jamais lire `.env` ni afficher d'identifiants. Ne jamais modifier `data/raw/`.
-- N'afficher que des agrégats ou au plus 20 lignes de données clients.
+## Security
+- Never read `.env` or display credentials. Never modify `data/raw/`.
+- Show only aggregates, or at most 20 rows of customer data.
 
 ## Compaction
-Lors d'un /compact, conserver : fichiers modifiés, commandes de test et leur dernier résultat, décisions prises.
+On /compact, keep: modified files, test commands and their last result, decisions taken.

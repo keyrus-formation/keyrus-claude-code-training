@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# HISTORICAL GENERATOR: it produced the first version of this deck.
+# The .pptx has since been edited by hand and patched; the .pptx is the source of truth.
+# Do not run this script: it would overwrite those edits.
 """Half-day 2 deck, Keyrus template. Run: python slides/build_2.py
 
 STORYBOARD (# | section | message | layout | visual | family)
@@ -271,7 +274,7 @@ add_flow(s, [("Explore", "Plan Mode: list all problems"), ("Plan", "Grain, model
 
 # 21 Debrief
 s = slide("Title_Description_Yellow_Light", "Debrief: is your dbt build entirely green?", "If not, why is a test still red?",
-    "TRAINER NOTES. Problems to bring out: 5 correlated subqueries on the same table; nb_orders includes cancelled "
+    "TRAINER NOTES. Problems to bring out: 5 correlated subqueries on the same table; order_count includes cancelled "
     "orders while total_revenue excludes them; total_paid inflated by multiple order versions; REPLACE(',', '.') does "
     "not handle '1 234,50'; a useless segment IN (...) filter; non-portable DATEDIFF. DELIBERATE TRAP: most pairs will "
     "build dim_customers on fct_orders, which contains the fan-out bug. Their total_paid will be wrong and the test "

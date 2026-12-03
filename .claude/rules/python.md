@@ -4,9 +4,9 @@ paths:
   - "tests/**/*.py"
 ---
 
-# Règles Python
+# Python rules
 
-- Python 3.10+, annotations de type sur toutes les fonctions publiques, docstring en français.
-- pandas : pas de `iterrows()` ni de `apply(axis=1)` sur plus de quelques milliers de lignes ; vectoriser ou passer par DuckDB.
-- Chaque correction de bug s'accompagne d'un test de non-régression dans `tests/` qui échoue avant le correctif.
-- Pas de `print` dans `src/` : utiliser `logging`.
+- Python 3.10+, type hints on every public function, docstrings in English.
+- pandas: no `iterrows()` or `apply(axis=1)` on more than a few thousand rows; vectorise or go through DuckDB.
+- Every bug fix comes with a regression test in `tests/` that fails before the fix.
+- No `print` in `src/`: use `logging`.

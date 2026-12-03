@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# HISTORICAL GENERATOR: it produced the first version of this deck.
+# The .pptx has since been edited by hand and patched; the .pptx is the source of truth.
+# Do not run this script: it would overwrite those edits.
 """Half-day 3 deck (Testing, Quality & Integrations) rebuilt with the Keyrus template.
 Run: python slides/build_3.py   (writes slides/3-testing-quality-integrations.pptx)
 

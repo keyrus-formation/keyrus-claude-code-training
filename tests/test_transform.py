@@ -1,6 +1,6 @@
-"""Tests existants : ils passent… et pourtant le code contient des bugs.
+"""Existing tests: they pass… and yet the code contains bugs.
 
-Leçon de l'exercice J3 : une suite verte ne prouve que ce qu'elle teste.
+Lesson of the HD3 exercise: a green suite only proves what it tests.
 """
 
 import pandas as pd

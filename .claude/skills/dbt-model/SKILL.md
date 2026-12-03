@@ -1,35 +1,35 @@
 ---
 name: dbt-model
-description: Crée ou refactore un modèle dbt selon les conventions Keyrus (staging → marts, tests, documentation). Use when the user asks to create, migrate or refactor a dbt model or to convert a legacy SQL query into dbt.
-argument-hint: "[nom_du_modele] [description du besoin]"
+description: Creates or refactors a dbt model following Keyrus conventions (staging → marts, tests, documentation). Use when the user asks to create, migrate or refactor a dbt model or to convert a legacy SQL query into dbt.
+argument-hint: "[model_name] [description of the need]"
 allowed-tools: Read Grep Glob Edit Write Bash(dbt parse *) Bash(dbt build *) Bash(dbt compile *)
 ---
 
-# Créer un modèle dbt (conventions Keyrus)
+# Create a dbt model (Keyrus conventions)
 
-Besoin : $ARGUMENTS
+Need: $ARGUMENTS
 
-## Étapes
+## Steps
 
-1. **Comprendre le grain.** Avant d'écrire du SQL, énonce en une phrase le grain du modèle
-   (« une ligne par … ») et la clé primaire. Si le besoin est ambigu, pose la question.
-2. **Réutiliser l'existant.** Cherche les modèles `stg_*` existants dans `dbt_project/models/staging/`
-   et les macros dans `dbt_project/macros/` (ex. `parse_amount`). Ne relis jamais une source brute
-   depuis un mart : passe toujours par `ref('stg_…')`.
-3. **Écrire le modèle** dans le bon dossier :
-   - `staging/stg_<source>.sql` : typage, renommage, dédoublonnage. Matérialisation `view`.
-   - `marts/fct_<processus>.sql` ou `marts/dim_<entite>.sql` : logique métier. Matérialisation `table`.
-   - Style : CTE nommées (`with source as (…), renamed as (…)`), `select *` final, mots-clés en minuscules,
-     une colonne par ligne, pas de `select *` sur une source brute.
-   - Portabilité : le SQL doit tourner sur DuckDB **et** Snowflake. Utilise les macros ou `{% if target.type == 'snowflake' %}`
-     pour les fonctions qui diffèrent (`try_to_number` vs `try_cast`, `datediff`, etc.).
-4. **Agréger avant de joindre.** Toute table « enfant » (paiements, lignes de commande) jointe à un modèle de grain
-   supérieur est d'abord agrégée au grain cible, pour éviter le *fan-out*.
-5. **Tester** dans le YAML du dossier (`_marts.yml` / `_staging.yml`) :
-   - `unique` + `not_null` sur la clé primaire (obligatoire),
-   - `relationships` vers les dimensions,
-   - `accepted_values` sur les colonnes catégorielles,
-   - un test singulier dans `dbt_project/tests/` pour chaque règle métier non triviale.
-6. **Documenter** : `description` du modèle (avec le grain) et des colonnes calculées.
-7. **Valider** : `cd dbt_project && DBT_PROFILES_DIR=. dbt build --select <modele>+` et corrige jusqu'à ce que tout passe.
-8. **Rendre compte** : résume le grain, les tests ajoutés et le résultat de `dbt build`.
+1. **Understand the grain.** Before writing any SQL, state the model's grain in one sentence
+   ("one row per …") and the primary key. If the need is ambiguous, ask.
+2. **Reuse what exists.** Look for existing `stg_*` models in `dbt_project/models/staging/`
+   and macros in `dbt_project/macros/` (e.g. `parse_amount`). Never re-read a raw source
+   from a mart: always go through `ref('stg_…')`.
+3. **Write the model** in the right folder:
+   - `staging/stg_<source>.sql`: typing, renaming, deduplication. Materialization `view`.
+   - `marts/fct_<process>.sql` or `marts/dim_<entity>.sql`: business logic. Materialization `table`.
+   - Style: named CTEs (`with source as (…), renamed as (…)`), final `select *`, lower-case keywords,
+     one column per line, no `select *` on a raw source.
+   - Portability: the SQL must run on DuckDB **and** Snowflake. Use the macros or `{% if target.type == 'snowflake' %}`
+     for functions that differ (`try_to_number` vs `try_cast`, `datediff`, etc.).
+4. **Aggregate before joining.** Any "child" table (payments, order lines) joined to a model with a coarser
+   grain is first aggregated to the target grain, to avoid *fan-out*.
+5. **Test** in the folder's YAML (`_marts.yml` / `_staging.yml`):
+   - `unique` + `not_null` on the primary key (mandatory),
+   - `relationships` to the dimensions,
+   - `accepted_values` on categorical columns,
+   - a singular test in `dbt_project/tests/` for each non-trivial business rule.
+6. **Document**: the model's `description` (with the grain) and the computed columns.
+7. **Validate**: `cd dbt_project && DBT_PROFILES_DIR=. dbt build --select <model>+` and fix until everything passes.
+8. **Report back**: summarise the grain, the tests added and the `dbt build` result.

@@ -4,10 +4,10 @@ paths:
   - "dbt_project/**/*.yml"
 ---
 
-# Règles dbt (chargées uniquement quand Claude travaille sur des fichiers dbt)
+# dbt rules (loaded only when Claude works on dbt files)
 
-- Toujours `ref()` / `source()`, jamais de nom de table en dur.
-- Toute nouvelle table de faits déclare son grain dans sa `description` et a un test `unique` + `not_null` sur sa clé.
-- Agréger les tables enfants (paiements, lignes) avant de les joindre à un grain supérieur.
-- SQL portable DuckDB / Snowflake : passer par les macros de `dbt_project/macros/`.
-- Commande de validation : `cd dbt_project && DBT_PROFILES_DIR=. dbt build --select <modele>+`.
+- Always `ref()` / `source()`, never a hard-coded table name.
+- Every new fact table states its grain in its `description` and has a `unique` + `not_null` test on its key.
+- Aggregate child tables (payments, lines) before joining them to a coarser grain.
+- SQL portable across DuckDB / Snowflake: go through the macros in `dbt_project/macros/`.
+- Validation command: `cd dbt_project && DBT_PROFILES_DIR=. dbt build --select <model>+`.

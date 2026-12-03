@@ -113,7 +113,7 @@ These three lines prepare the project's settings file, then create the sample da
 | `exercises/` | Exercise sheets, per half-day |
 | `solutions/` | Solutions (hand out only at the end of the session), including the Streamlit app (`solutions/app/`) and the churn model |
 | `docs/` | Trainer guide, cheat sheet, quiz, FAQ |
-| `slides/` | PowerPoint decks (one per half-day) and the scripts that generate them |
+| `slides/` | PowerPoint decks (one per half-day), edited directly in PowerPoint; `build_*.py` are the historical generators, not to be rerun |
 | `snowflake/` | Script that creates the training Snowflake environment |
 
 ## Reference commands

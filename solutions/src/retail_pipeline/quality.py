@@ -1,4 +1,4 @@
-"""Contrôles de qualité de données exécutés après la transformation (version complétée)."""
+"""Data quality checks run after the transformation (completed version)."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def check_accepted_values(df: pd.DataFrame, column: str, values: Iterable[str]) 
     bad = df[column].dropna()
     bad = bad[~bad.isin(allowed)]
     return CheckResult(f"accepted_values({column})", bad.empty, len(bad),
-                       f"valeurs inattendues : {sorted(bad.unique())[:5]}" if len(bad) else "")
+                       f"unexpected values: {sorted(bad.unique())[:5]}" if len(bad) else "")
 
 
 def check_range(df: pd.DataFrame, column: str, min_value: float | None = None,

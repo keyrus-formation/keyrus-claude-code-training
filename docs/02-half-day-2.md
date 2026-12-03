@@ -132,7 +132,7 @@ Required approach: explore and list the problems of the query (Plan Mode) → va
 
 ### Trainer notes
 
-- Problems to bring out: 5 correlated subqueries on the same table, `nb_orders` including cancelled orders while `total_revenue` excludes them, `total_paid` inflated by multiple order versions, `REPLACE(',', '.')` which does not handle `1 234,50`, a useless `segment IN (...)` filter (all values are in it), non-portable `DATEDIFF`.
+- Problems to bring out: 5 correlated subqueries on the same table, `order_count` including cancelled orders while `total_revenue` excludes them, `total_paid` inflated by multiple order versions, `REPLACE(',', '.')` which does not handle `1 234,50`, a useless `segment IN (...)` filter (all values are in it), non-portable `DATEDIFF`.
 - **Deliberate trap**: most pairs will build `dim_customers` on `fct_orders`, which contains the fan-out bug. Their `total_paid` will be wrong and the test `unique_fct_orders_order_id` stays red. If a pair spots it: well done, but we fix it in HD3.
   If nobody spots it, ask at the debrief: "is your `dbt build` entirely green?".
 - Solution: [`solutions/dbt_project/models/marts/dim_customers.sql`](../solutions/dbt_project/models/marts/dim_customers.sql) (relies on the corrected `fct_orders`).

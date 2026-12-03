@@ -79,10 +79,10 @@ A good prompt has four parts: **Context** (where to look) → **Goal** (what res
 
 **Prompt A — rewritten:**
 
-> `rapport()` in `@src/retail_pipeline/legacy_report.py` computes monthly revenue per product category, but it is very slow: it loops over about 50,000 order lines with `iterrows()`.
+> `report()` in `@src/retail_pipeline/legacy_report.py` computes monthly revenue per product category, but it is very slow: it loops over about 50,000 order lines with `iterrows()`.
 > First run it once on `data/raw`, time it, and save its result to `exports/report_before.csv`.
 > Then rewrite it with vectorised pandas (merges and `groupby`), with no new dependency and the same function signature.
-> The output must be identical: same columns (`mois`, `categorie`, `ca`), same rows, same values, including how duplicate orders are handled today (the first matching order wins).
+> The output must be identical: same columns (`month`, `category`, `revenue`), same rows, same values, including how duplicate orders are handled today (the first matching order wins).
 > Prove it: time the new version and compare its output with `exports/report_before.csv` using `pandas.testing.assert_frame_equal`.
 
 **Prompt B — weak:** `Make a dbt model for sales by product.`
@@ -123,7 +123,7 @@ Do not commit anything. Note for the debrief: the rewritten prompt may take **mo
 
 | Part | Prompt A (legacy report) | Prompt B (dbt model) |
 | --- | --- | --- |
-| Context | `rapport()` in `legacy_report.py`, ~50,000 lines, `iterrows()` | `stg_orders` exists; `order_lines` and `products` have no staging model yet |
+| Context | `report()` in `legacy_report.py`, ~50,000 lines, `iterrows()` | `stg_orders` exists; `order_lines` and `products` have no staging model yet |
 | Goal | vectorised rewrite, same signature | `fct_sales_by_product`, one row per month and product, with the columns listed |
 | Constraints | no new dependency, **identical output**, same handling of duplicates | cancelled orders excluded, `.claude/rules/dbt.md`, portable SQL |
 | Verification | time both versions, `assert_frame_equal` against `exports/report_before.csv` | `dbt build --select +fct_sales_by_product` until it passes |

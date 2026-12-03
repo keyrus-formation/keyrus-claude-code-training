@@ -1,5 +1,5 @@
--- Table de faits commandes : une ligne par commande (grain = order_id).
--- NOTE FORMATEUR : contient un bug de jointure volontaire (exercice J3).
+-- Orders fact table: one row per order (grain = order_id).
+-- TRAINER NOTE: contains a deliberate join bug (HD3 exercise).
 with orders as (
     select * from {{ ref('stg_orders') }}
 ),

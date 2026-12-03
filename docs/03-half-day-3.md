@@ -219,13 +219,11 @@ Key message: **a hook is a guarantee, an instruction in `CLAUDE.md` is a request
 Non-interactive mode, for scripts, CI or a scheduled task:
 
 ```bash
-claude -p "run /data-quality-audit data/raw/orders.csv and write the report to reports/qualite.md" \
+claude -p "run /data-quality-audit data/raw/orders.csv and write the report to reports/quality.md" \
   --permission-mode dontAsk \
   --allowedTools "Read" "Edit(./reports/**)" "Bash(python *)" \
   --output-format json > run.json
 ```
-
-(`reports/qualite.md` is the French file name used by the sample project; it is kept as-is.)
 
 `dontAsk` + a tool allowlist = nothing else can run. Consultant use cases: daily quality report, dbt documentation updates, CI failure triage, automatic PR review (HD4).
 

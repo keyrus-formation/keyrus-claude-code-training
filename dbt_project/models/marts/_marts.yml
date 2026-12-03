@@ -2,8 +2,8 @@ version: 2
 
 models:
   - name: fct_orders
-    description: Une ligne par commande, avec le montant payé.
+    description: One row per order, with the amount paid.
     columns:
       - name: order_id
-        description: Clé primaire (grain).
+        description: Primary key (grain).
         data_tests: [unique, not_null]

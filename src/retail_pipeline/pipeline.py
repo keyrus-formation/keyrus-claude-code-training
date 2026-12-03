@@ -1,6 +1,6 @@
-"""Point d'entrée du pipeline : extract → transform → quality → load.
+"""Pipeline entry point: extract → transform → quality → load.
 
-    python -m retail_pipeline.pipeline            # charge les données brutes dans DuckDB
+    python -m retail_pipeline.pipeline            # loads the raw data into DuckDB
     python -m retail_pipeline.pipeline --target snowflake
 """
 
@@ -16,22 +16,22 @@ log = logging.getLogger("retail_pipeline")
 
 def run(target: str = "duckdb") -> int:
     raw = extract.read_all()
-    log.info("Extraction : %s", {k: len(v) for k, v in raw.items()})
+    log.info("Extraction: %s", {k: len(v) for k, v in raw.items()})
 
     orders = transform.clean_orders(raw["orders"])
     results = quality.run_order_checks(orders)
     for r in results:
-        log.info("%-30s %s (%d lignes en échec)", r.name, "OK" if r.passed else "KO",
+        log.info("%-30s %s (%d failing rows)", r.name, "OK" if r.passed else "KO",
                  r.failing_rows)
 
-    # On charge le brut : les transformations « officielles » sont faites dans dbt
+    # We load the raw data: the "official" transformations are done in dbt
     if target == "duckdb":
         load.load_to_duckdb(raw)
     elif target == "snowflake":
         load.load_to_snowflake(raw)
     else:
         raise ValueError(target)
-    log.info("Chargement %s terminé", target)
+    log.info("Load %s complete", target)
     return 0 if all(r.passed for r in results) else 1
 
 
