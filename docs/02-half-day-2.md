@@ -188,7 +188,7 @@ The former Exercise 2.3, now a bonus with its solution in the sheet. Reference: 
 
 ## 3:45 — Quiz and wrap-up (15 min)
 
-**Quiz (6 min)**: the 8 questions at the end of the exercise sheet, answered individually. Then give the answers ([solutions/quiz-answers.md](../solutions/quiz-answers.md)) and use the most-missed question to open the wrap-up.
+**Quiz (6 min)**: the 8 questions in [questionnaire/quizzes.xlsx](../questionnaire/quizzes.xlsx) (one sheet per half-day), answered individually. Then give the answers ([solutions/quiz-answers.xlsx](../solutions/quiz-answers.xlsx)) and use the most-missed question to open the wrap-up.
 
 1. Explore before producing, ask for sources to be cited, verify.
 2. Grain, dialect and verification criterion in every code request.

@@ -205,7 +205,7 @@ Debrief: compare the definitions chosen (differences in figures almost always co
 
 ## 3:50 — Closing (10 min)
 
-- half-day 4 quiz: the 8 questions at the end of the exercise sheet (6 min), answers in [solutions/quiz-answers.md](../solutions/quiz-answers.md);
+- half-day 4 quiz: the 8 questions in [questionnaire/quizzes.xlsx](../questionnaire/quizzes.xlsx) (one sheet per half-day) (6 min), answers in [solutions/quiz-answers.xlsx](../solutions/quiz-answers.xlsx);
 - the 10-question end-of-training quiz ([annexes/evaluation.md](annexes/evaluation.md)) is sent with the feedback survey, to answer after the session;
 - feedback survey;
 - hand over the [cheat sheet](annexes/cheat-sheet.md) and repository access (`solutions` branch open to everyone).

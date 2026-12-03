@@ -237,7 +237,7 @@ Trainer note: for B, check that they handle `stop_hook_active`, or Claude can lo
 
 ## 3:40 — Quiz and wrap-up (20 min)
 
-**Quiz (6 min)**: the 8 questions at the end of the exercise sheet, answered individually. Then give the answers ([solutions/quiz-answers.md](../solutions/quiz-answers.md)) and use the most-missed question to open the wrap-up.
+**Quiz (6 min)**: the 8 questions in [questionnaire/quizzes.xlsx](../questionnaire/quizzes.xlsx) (one sheet per half-day), answered individually. Then give the answers ([solutions/quiz-answers.xlsx](../solutions/quiz-answers.xlsx)) and use the most-missed question to open the wrap-up.
 
 1. Test first, business edge cases, review the diff.
 2. Data is tested on every load, code on every change.
