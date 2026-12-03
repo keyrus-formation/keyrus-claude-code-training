@@ -195,3 +195,5 @@ Normalise **before** hashing (trim, lowercase): `Camille.Martin1@EXAMPLE.com` an
 ## Quiz — Half-day 4 (8 questions, 6 min)
 
 [Quiz — Half-day 4 (Excel, sheet "Half-day 4")](../questionnaire/quizzes.xlsx)
+
+[Answers, with explanations (Excel, sheet "Half-day 4")](../solutions/quiz-answers.xlsx)

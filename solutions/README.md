@@ -19,7 +19,7 @@ Every exercise sheet now ends each exercise with an explained solution; the file
 | `src/retail_pipeline/monthly_report.py` | Bonus HD2 — optimised legacy report (≈ 90 s → 0.2 s, identical result) |
 | `src/retail_pipeline/quality.py`, `dbt_project/tests/assert_payments_reconcile_with_orders.sql` | Bonus HD3 — quality checks |
 | `src/retail_pipeline/export_at_risk.py`, `tests/test_export_at_risk.py` | Bonus HD4 — pseudonymised CRM export |
-| `quiz-answers.xlsx` | Answers to the four half-day quizzes, one sheet per half-day (trainer only) |
+| `quiz-answers.xlsx` | Answers to the four half-day quizzes, with explanations, one sheet per half-day |
 
 ## Apply all solutions (trainer check)
 

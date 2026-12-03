@@ -277,3 +277,5 @@ When you are done: `!git checkout .` and `!git clean -fd`, so half-day 2 starts 
 ## Quiz — Half-day 1 (8 questions, 6 min)
 
 [Quiz — Half-day 1 (Excel, sheet "Half-day 1")](../questionnaire/quizzes.xlsx)
+
+[Answers, with explanations (Excel, sheet "Half-day 1")](../solutions/quiz-answers.xlsx)

@@ -305,3 +305,5 @@ It fails on the original `fct_orders` (fan-out: payments counted twice) and pass
 ## Quiz — Half-day 3 (8 questions, 6 min)
 
 [Quiz — Half-day 3 (Excel, sheet "Half-day 3")](../questionnaire/quizzes.xlsx)
+
+[Answers, with explanations (Excel, sheet "Half-day 3")](../solutions/quiz-answers.xlsx)

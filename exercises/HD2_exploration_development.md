@@ -285,3 +285,5 @@ The subtle point: the old code takes the **first occurrence** of a duplicated or
 ## Quiz — Half-day 2 (8 questions, 6 min)
 
 [Quiz — Half-day 2 (Excel, sheet "Half-day 2")](../questionnaire/quizzes.xlsx)
+
+[Answers, with explanations (Excel, sheet "Half-day 2")](../solutions/quiz-answers.xlsx)
