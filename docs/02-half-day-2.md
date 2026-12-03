@@ -9,14 +9,15 @@
 | --- | --- | --- | --- |
 | 0:00 | 10 min | Back to HD1: a `CLAUDE.md` shown on screen | Discussion |
 | 0:10 | 25 min | 3.1 Explore an unfamiliar repository | Talk + demo |
-| 0:35 | 35 min | **Exercise 2.1** — Map RetailCo | Individual practice |
-| 1:10 | 15 min | 3.2 Document the existing code | Demo |
-| 1:25 | 30 min | 4.1 Generate and modify SQL / Python / dbt | Talk + demo |
-| 1:55 | 15 min | Break | |
-| 2:10 | 50 min | **Exercise 2.2** — Migrate a Snowflake query to a dbt model | Pairs |
-| 3:00 | 15 min | 4.2 Optimise existing code | Demo |
-| 3:15 | 35 min | **Exercise 2.3** — Pick a track: optimise the legacy report, churn features, or a sales dashboard | Individual |
-| 3:50 | 10 min | Quiz, wrap-up and HD3 preparation | Individual + discussion |
+| 0:35 | 25 min | **Exercise 2.1** — Map RetailCo · common | Individual practice |
+| 1:00 | 15 min | 3.2 Document the existing code | Demo |
+| 1:15 | 30 min | 4.1 Generate and modify SQL / Python / dbt | Talk + demo |
+| 1:45 | 15 min | Break | |
+| 2:00 | 35 min | **Exercise 2.2** — Migrate a Snowflake query to a dbt model · data engineering | Pairs |
+| 2:35 | 10 min | 4.2 Optimise existing code | Talk |
+| 2:45 | 30 min | **Exercise 2.3** — A sales dashboard (Streamlit) · front-end | Individual |
+| 3:15 | 30 min | **Exercise 2.4** — Churn: the dataset and a baseline · data science | Individual |
+| 3:45 | 15 min | Quiz, wrap-up and HD3 preparation | Individual + discussion |
 
 ---
 
@@ -66,14 +67,14 @@ Depending on the run, Claude often spots the join on payments or the deduplicati
 
 ---
 
-## 0:35 — Exercise 2.1: map RetailCo (35 min)
+## 0:35 — Exercise 2.1: map RetailCo (25 min)
 
 Deliverable: a `docs/ARCHITECTURE.md` file generated with Claude, containing a Mermaid diagram of the flow, the list of models and their grains, the dependencies, and an "open questions" section.
 Success criterion: a newcomer understands the project after 5 minutes of reading, and **every claim has been verified** (ticked in the document).
 
 ---
 
-## 1:10 — 3.2 Document the existing code (15 min)
+## 1:00 — 3.2 Document the existing code (15 min)
 
 Three levels of documentation, from most to least durable:
 
@@ -88,7 +89,7 @@ Always ask for an "assumptions and points to validate with the business" section
 
 ---
 
-## 1:25 — 4.1 Generate and modify SQL, Python and dbt (30 min)
+## 1:15 — 4.1 Generate and modify SQL, Python and dbt (30 min)
 
 ### Key messages
 
@@ -124,7 +125,7 @@ Show the final diff (`git diff`): **human review is what validates**, not "tests
 
 ---
 
-## 2:10 — Exercise 2.2: migrate a Snowflake query to dbt (50 min, pairs)
+## 2:00 — Exercise 2.2: migrate a Snowflake query to dbt (35 min, pairs)
 
 The query [`sql/legacy/customer_ltv.sql`](../sql/legacy/customer_ltv.sql) (customer lifetime value, LTV) must become a model `marts/dim_customers.sql`.
 Required approach: explore and list the problems of the query (Plan Mode) → validate the plan in pairs → implement → `dbt build` → compare the figures with the old logic and **explain every discrepancy**.
@@ -139,7 +140,7 @@ Required approach: explore and list the problems of the query (Plan Mode) → va
 
 ---
 
-## 3:00 — 4.2 Optimise existing code (15 min)
+## 2:35 — 4.2 Optimise existing code (10 min)
 
 ### Key messages
 
@@ -154,47 +155,44 @@ The classic trap: the "optimised" version silently fixes a behaviour of the old 
 
 ---
 
-## 3:15 — Exercise 2.3: pick a track (35 min)
+## 2:45 — Exercise 2.3: a sales dashboard (30 min) · front-end
 
-Each participant picks one of three tracks. All three train the same reflexes (Plan Mode, a ready-made prompt, checking the result against a known reference); only the output changes. Ask for a show of hands at the start, and check that the DS and App participants ran `pip install -e ".[ds]"` / `".[app]"` (already done if they used the install script). They keep their track in Exercise 3.2 and in the case study.
+Everyone builds a Streamlit page on the warehouse: 3 KPIs, a monthly chart, segment and channel filters. Check before the session that `pip install -e ".[dev,app,ds]"` was run (the README does it), and that a browser can open http://localhost:8501.
 
-| Track | Output | Reference result |
-| --- | --- | --- |
-| A. Data engineering | The legacy report, rewritten: under one second, strictly identical | 84 rows, zero difference |
-| B. Data science | Churn dataset at `as_of` 2025-12-01 + recency baseline + leakage test | 1,546 active customers, 33.1% churn, baseline AUC 0.64 |
-| C. Front-end app | Streamlit dashboard: 3 KPIs, monthly chart, segment/channel filters | 5,737,254 EUR, 18,095 orders, basket 317.06 |
+### Trainer notes
 
-### Trainer notes — Track A (data engineering)
-
-[`src/retail_pipeline/legacy_report.py`](../src/retail_pipeline/legacy_report.py) takes about **90 seconds** on the training dataset.
-Goal: under one second, **strictly identical** result, typed and tested code.
-
-- Warn them: run the old report only once and save its output (otherwise 90 s are lost on every comparison). A good reflex to have Claude spell out.
-- Subtle point: the legacy report takes the **first occurrence** of an order in the file (`iloc[0]`), not the most recent one. A "clean" version that deduplicates on `updated_at` gives different figures. Good discussion: reproduce first, fix afterwards, and say so.
-- Solution: [`solutions/src/retail_pipeline/monthly_report.py`](../solutions/src/retail_pipeline/monthly_report.py) (DuckDB, ≈ 0.2 s, zero difference on the 84 rows).
-
-### Trainer notes — Track B (data science)
-
-- The data has a real churn signal: customers order less and less in the months before they stop. Recency alone gives an AUC of 0.64; the full model in the case study reaches 0.72.
-- Insist on the leakage test before any model: it is the data-science equivalent of "test first". The classic error is `<=` instead of `<` on `as_of`.
-- If someone proposes a random train/test split, ask: "will the model be used on the past or on the future?" Time-based validation comes in the case study.
-- Reference: `build_dataset` in [`solutions/src/retail_pipeline/churn_model.py`](../solutions/src/retail_pipeline/churn_model.py) and [`solutions/tests/test_churn_model.py`](../solutions/tests/test_churn_model.py).
-
-### Trainer notes — Track C (front-end app)
-
-- The demo effect is immediate: `streamlit run app/dashboard.py` opens a working page in a minute or two. Use the remaining time for correctness, not looks.
-- Check the KPI against the reference. **6,632,374 EUR / 20,878 orders** means the app reads `marts.fct_orders`, which still has the fan-out bug: a perfect hook for Half-day 3. **5,785,943** means the FX rate is divided instead of multiplied; **5,758,767** means no conversion at all.
+- The demo effect is immediate: the page works in a minute or two. Use the remaining time for **correctness**, not looks.
+- Reference with no filter: **5,737,254 EUR, 18,095 orders, basket 317.06**. Diagnose gaps: **6,632,374 / 20,878** = the app reads `marts.fct_orders` (fan-out, a perfect hook for half-day 3); **5,785,943** = FX divided; **5,758,767** = no conversion.
 - Ask: "where does the business rule live: in the app or in the warehouse?" (Filters in the app, business rules in dbt.)
-- Reference: [`solutions/app/dashboard.py`](../solutions/app/dashboard.py) and [`solutions/tests/test_dashboard.py`](../solutions/tests/test_dashboard.py).
+- Solution, explained in the exercise sheet: [`solutions/app/dashboard.py`](../solutions/app/dashboard.py).
 
 ---
 
-## 3:50 — Quiz and wrap-up (10 min)
+## 3:15 — Exercise 2.4: churn, the dataset and a baseline (30 min) · data science
+
+Everyone writes `build_dataset(con, as_of)` in `src/retail_pipeline/churn_model.py`: one row per active customer, features from the past only, the churn label from the next 90 days. Then the AUC of a recency-only baseline.
+
+### Trainer notes
+
+- Reference at 2025-12-01: **1,546 active customers, 33.1% churn, baseline AUC 0.64**.
+- Explain AUC in one sentence for non-data-scientists: "the probability that a customer who leaves gets a higher score than one who stays; 0.5 is a coin toss".
+- The data has a real churn signal: customers order less and less before they stop. The model in 3.3 reaches 0.72.
+- Watch for features computed with `<=` on `as_of`, or with no date filter: the 2031 anomaly orders then give negative recencies. The leakage test comes in 3.3.
+- Solution, explained in the exercise sheet: `build_dataset` in [`solutions/src/retail_pipeline/churn_model.py`](../solutions/src/retail_pipeline/churn_model.py).
+
+### Bonus for fast finishers: optimise the legacy report
+
+The former Exercise 2.3, now a bonus with its solution in the sheet. Reference: ≈ 90 s → 0.2 s, 84 rows, zero difference ([`solutions/src/retail_pipeline/monthly_report.py`](../solutions/src/retail_pipeline/monthly_report.py)). Subtle point: the legacy report keeps the **first occurrence** of a duplicated order (`iloc[0]`); reproduce first, fix afterwards, and say so.
+
+---
+
+## 3:45 — Quiz and wrap-up (15 min)
 
 **Quiz (6 min)**: the 8 questions at the end of the exercise sheet, answered individually. Then give the answers ([solutions/quiz-answers.md](../solutions/quiz-answers.md)) and use the most-missed question to open the wrap-up.
 
 1. Explore before producing, ask for sources to be cited, verify.
 2. Grain, dialect and verification criterion in every code request.
 3. Optimising = measure, freeze, rewrite, prove.
+4. A dashboard or a model is checked like any code: against a figure you know is right.
 
 **Open question for HD3**: "all our tests pass... but are our figures right?"

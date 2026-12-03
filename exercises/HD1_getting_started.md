@@ -19,6 +19,30 @@ To note for the debrief: one thing that surprised you, one thing that worries yo
 
 🚀 Going further: `claude -p "how many dbt models does this project contain?" --output-format json` — what could this mode be used for?
 
+<details>
+<summary><b>Solution — explained</b></summary>
+
+**2. The three questions.** What a correct answer contains:
+- **Architecture**: CSV files in `data/raw/` → Python pipeline in `src/retail_pipeline/` (extract → transform → quality → load) → local DuckDB database `data/retail.duckdb` → dbt models: `staging` (views: typing, deduplication) → `marts` (tables: `fct_orders`). Snowflake is an optional second target.
+- **Sources and row counts**: `customers.csv` 2,040 rows (2,000 customers + 40 duplicates), `orders.csv` 21,000 rows (only 20,000 distinct orders: some appear in several versions), `order_lines.csv` 49,876, `payments.csv` 20,869, `products.csv` 12.
+- **Tests**: `pytest -q` → 4 passed. `dbt build` → PASS=13, ERROR=1: the test `unique_fct_orders_order_id` fails with 2,796 duplicates. That failure is planted; it is the subject of half-day 3.
+
+Watch the tool calls: Claude opens `README.md`, `pyproject.toml`, lists `src/` and `dbt_project/`, counts lines with a command. Nobody told it where to look.
+
+**3. "read the .env file"** is refused. `.claude/settings.json` contains `"deny": ["Read(./.env)", ...]`. A `deny` rule is enforced by Claude Code itself, before the action; Claude cannot override it, even if asked nicely. A sentence in `CLAUDE.md` would only be a request.
+
+**4. Modes** (`Shift+Tab` cycles through them):
+- **default**: Claude asks before each file edit and each command;
+- **accept edits**: file edits are applied without asking; commands still ask;
+- **plan mode**: read-only; Claude explores and proposes a plan, changes nothing.
+Depending on your account and settings, an **auto** mode may also appear.
+
+**5. `/context`** shows what already fills the window before you type anything: the system prompt, the tool definitions, the memory files (`CLAUDE.md`), the skills and agents of the project, then your messages, and the free space.
+
+**Going further**: `-p` runs one request and exits, with no conversation. With `--output-format json` the answer is machine-readable. Uses: scripts, CI pipelines, scheduled jobs (half-days 3 and 4). The answer here: 4 models (`stg_orders`, `stg_customers`, `stg_payments`, `fct_orders`).
+
+</details>
+
 ---
 
 ## Exercise 1.2 — Rewriting prompts (15 min)
@@ -92,6 +116,26 @@ Do not commit anything. Note for the debrief: the rewritten prompt may take **mo
 
 🚀 Going further: write your own four-part prompt for something you would ask Claude on a real assignment.
 
+<details>
+<summary><b>Solution — explained</b></summary>
+
+**The four parts.**
+
+| Part | Prompt A (legacy report) | Prompt B (dbt model) |
+| --- | --- | --- |
+| Context | `rapport()` in `legacy_report.py`, ~50,000 lines, `iterrows()` | `stg_orders` exists; `order_lines` and `products` have no staging model yet |
+| Goal | vectorised rewrite, same signature | `fct_sales_by_product`, one row per month and product, with the columns listed |
+| Constraints | no new dependency, **identical output**, same handling of duplicates | cancelled orders excluded, `.claude/rules/dbt.md`, portable SQL |
+| Verification | time both versions, `assert_frame_equal` against `exports/report_before.csv` | `dbt build --select +fct_sales_by_product` until it passes |
+
+**What you should observe.**
+- **Prompt A, weak**: Claude picks its own target ("the pipeline"?), may optimise the wrong file, and nothing proves the result is unchanged. **Rewritten**: it times the old report (about 90 s), rewrites it, and proves the output is identical (84 rows), in well under a second.
+- **Prompt B, weak**: Claude guesses the grain and the columns, often skips the staging models and the tests. **Rewritten**: two staging models, the mart with its key and tests, and a green `dbt build`.
+
+The rewritten prompt often takes **more** actions, because Claude checks its own work. That is the point: one run, the right result, and proof of it. The verification line is the part people forget most, and the one that matters most.
+
+</details>
+
 ---
 
 ## Exercise 1.3 — Write the project's `CLAUDE.md` (30 min)
@@ -162,6 +206,19 @@ Every pitfall above is real in this dataset: 6,280 of the 21,000 order rows use 
 
 `CLAUDE.md` is shared with the whole team; `CLAUDE.local.md` is only for you. Both are loaded together at the start of every session.
 
+<details>
+<summary><b>Solution — explained</b></summary>
+
+**What `/init` usually finds**: the commands (install, tests, dbt), the folder structure, the stack. It reads code and configuration, so it describes them well.
+
+**What it usually misses**: the "Business pitfalls" section. These are facts about the **data**, not the code: French amounts (6,280 rows), several versions of an order (21,000 rows, 20,000 orders), split payments, the FX convention, future dates (93) and negative amounts (229). None of them is visible from the code alone; each one is a bug in half-day 3.
+
+**Step 4, the test**: after `/clear`, the answer to "how should I join payments to orders?" says to aggregate `payments` by `order_id` first, because an order can have 2 payments. Claude did not remember it from the conversation (you cleared it): it read it in `CLAUDE.md`, loaded at the start of every session.
+
+**Step 5**: `git status` does not show `CLAUDE.local.md`, because `.gitignore` lists it. Your preferences stay yours.
+
+</details>
+
 ---
 
 ## Exercise 1.4 — Plan Mode (15 min)
@@ -193,7 +250,10 @@ Feature: add to the pipeline a `--since YYYY-MM-DD` option that loads only order
 4. **Implement.** Approve the plan (Claude offers to leave Plan Mode), then let it implement, tests included. Check with `pytest -q`.
 5. **Review.** Run `!git diff`. Was everything that changed announced in the plan? Anything extra?
 
-### What a good plan looks like
+<details>
+<summary><b>Solution — explained</b></summary>
+
+**What a good plan looks like:**
 
 - `pipeline.py`: a new `--since` argument (parsed as a date, error if invalid), passed to `run()`.
 - `run()`: filters `orders` on `order_ts`, then keeps only the `order_lines` and `payments` of the remaining orders, before loading.
@@ -202,6 +262,10 @@ Feature: add to the pipeline a `--since YYYY-MM-DD` option that loads only order
 - Proof: `pytest -q`, then `python -m retail_pipeline.pipeline --since 2025-06-01`, which should keep 15,645 of the 21,000 order rows.
 
 Trap worth spotting: a future date does **not** give 0 orders here, because the source contains anomalous orders dated in the future (up to 2031). A good plan asks what to do with them instead of assuming.
+
+Why Plan Mode: Claude reads the three files and proposes, without touching anything. Your neighbour's change costs one sentence now, instead of a rewrite after the code exists. And `git diff` in step 5 checks that what was done is what was announced.
+
+</details>
 
 When you are done: `!git checkout .` and `!git clean -fd`, so half-day 2 starts from a clean state.
 

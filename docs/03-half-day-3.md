@@ -8,13 +8,14 @@
 | Start | Duration | Sequence | Format |
 | --- | --- | --- | --- |
 | 0:00 | 20 min | 5.1 Testing with an agent: "test first" | Talk |
-| 0:20 | 55 min | **Exercise 3.1** — The 4-bug hunt | Individual, group debrief |
-| 1:15 | 15 min | 5.2 Data quality and validating generated code | Talk |
-| 1:30 | 25 min | **Exercise 3.2** — Quality checks and tests for your track | Hands-on |
-| 1:55 | 15 min | Break | |
-| 2:10 | 25 min | 6.1 Extending Claude Code: the toolbox | Talk |
-| 2:35 | 25 min | 6.2 MCP and connections to Data tools | Demo + **Exercise 3.3** |
-| 3:00 | 40 min | 6.3 Skills, hooks, automation + **Exercise 3.4** | Demo + hands-on |
+| 0:20 | 35 min | **Exercise 3.1** — The 4-bug hunt · data engineering | Individual, group debrief |
+| 0:55 | 15 min | 5.2 Data quality and validating generated code | Talk |
+| 1:10 | 25 min | **Exercise 3.2** — Test the dashboard · front-end | Hands-on |
+| 1:35 | 25 min | **Exercise 3.3** — Train the churn model, without cheating · data science | Hands-on |
+| 2:00 | 15 min | Break | |
+| 2:15 | 25 min | 6.1 Extending Claude Code: the toolbox | Talk |
+| 2:40 | 20 min | 6.2 MCP and connections to Data tools | Demo |
+| 3:00 | 40 min | 6.3 Skills, hooks, automation + **Exercise 3.4** · common | Demo + hands-on |
 | 3:40 | 20 min | Quiz, wrap-up and preparation for HD4 | Individual + discussion |
 
 ---
@@ -47,7 +48,7 @@ Provide the raw material: the full error message, the `dbt build` output, a samp
 
 ---
 
-## 0:20 — Exercise 3.1: the 4-bug hunt (55 min)
+## 0:20 — Exercise 3.1: the 4-bug hunt (35 min) · data engineering
 
 Brief: the business reports that "revenue doesn't match accounting". Participants have Claude Code, the failing `dbt build` and their `CLAUDE.md`.
 For each bug found: a failing test, the fix, the quantified impact.
@@ -61,13 +62,13 @@ For each bug found: a failing test, the fix, the quantified impact.
 | B3 | `transform.clean_orders` | Division by the rate instead of multiplication (`FX_TO_EUR` = value of one unit in EUR) | **4,058 orders** in USD/CHF wrongly converted | 100 USD → €108.70 instead of €92 |
 | B4 | `fct_orders.sql` and `build_order_facts` | Direct join on `payments` (2 payments for some orders) → *fan-out* | **2,796 duplicate rows** in `fct_orders`, revenue inflated by ≈ **€901k** | dbt test `unique_fct_orders_order_id` fails |
 
-Progressive hints if a participant is stuck (every 15 min):
+Progressive hints if a participant is stuck (every 7–8 minutes; they are also in the sheet):
 1. "Compare `count(*)` and `count(distinct order_id)` in `fct_orders`."
 2. "How many non-empty amounts become `None` after `parse_amount`?"
 3. "Take an order that appears twice in `orders.csv`: which status does the pipeline keep?"
 4. "100 USD, how much is that in euros?"
 
-### Debrief (10 min)
+### Debrief (5 min)
 
 - How many bugs were found? Which one did Claude find spontaneously, which one thanks to a business question? (Usually B4 is found quickly thanks to the failing dbt test; B1 and B3 thanks to the `CLAUDE.md` enriched in HD1; B2 is the one most often missed.)
 - Show that the pitfalls in the model-answer `CLAUDE.md` match the bugs exactly: **business context is what lets the agent find business bugs**.
@@ -75,7 +76,7 @@ Progressive hints if a participant is stuck (every 15 min):
 
 ---
 
-## 1:15 — 5.2 Data quality and validating generated code (15 min)
+## 0:55 — 5.2 Data quality and validating generated code (15 min)
 
 ### Two kinds of tests, two moments
 
@@ -97,20 +98,37 @@ Checks that detect anomalies **in the source** (to be flagged, not silently fixe
 
 ---
 
-## 1:30 — Exercise 3.2: quality checks (25 min)
+## 1:10 — Exercise 3.2: test the dashboard (25 min) · front-end
 
-Everyone runs the audit skill. Then each participant tests what they built in Exercise 2.3:
+Everyone tests the half-day 2 dashboard with `streamlit.testing.v1.AppTest`, on a tiny DuckDB file built in the test: 2 customers, 4 orders (EUR, USD, cancelled, dated 2031). Expected: revenue **192** (100 + 100 × 0.92), **2** orders, revenue **100** with the VIP filter.
 
-- **Track A (data engineering)**: complete `quality.py` (4 TODO functions) and add the missing dbt tests, including a singular test reconciling payments with orders.
-  Solutions: [`solutions/src/retail_pipeline/quality.py`](../solutions/src/retail_pipeline/quality.py), [`solutions/dbt_project/tests/assert_payments_reconcile_with_orders.sql`](../solutions/dbt_project/tests/assert_payments_reconcile_with_orders.sql).
-- **Track B (data science)**: pytest tests of the churn dataset on a tiny in-memory DuckDB (active population, cancelled orders, exact recency, no leakage). Solution: [`solutions/tests/test_churn_model.py`](../solutions/tests/test_churn_model.py).
-- **Track C (front-end app)**: `streamlit.testing.v1.AppTest` tests on a tiny DuckDB file (FX conversion, cancelled and future orders excluded, filters, no email column). Solution: [`solutions/tests/test_dashboard.py`](../solutions/tests/test_dashboard.py).
+### Trainer notes
 
-Trainer note: make the B and C participants show a test **failing** first (break the code on purpose), as in 3.1. For C, the fan-out fix from 3.1 is visible on screen: the revenue of an app built on `fct_orders` drops from 6,632,374 to 5,737,254 EUR.
+- Make everyone show a test **failing** first (divide by the FX rate: 208.70 instead of 192), as in 3.1.
+- The fan-out fix from 3.1 is visible on screen: an app built on `fct_orders` drops from 6,632,374 to 5,737,254 EUR after the fix.
+- Key message: the test database is written by hand, so the right answer is known **without trusting the code**.
+- Solution, explained in the sheet: [`solutions/tests/test_dashboard.py`](../solutions/tests/test_dashboard.py).
 
 ---
 
-## 2:10 — 6.1 Extending Claude Code: the toolbox (25 min)
+## 1:35 — Exercise 3.3: train the churn model, without cheating (25 min) · data science
+
+Everyone adds the leakage test, then trains and evaluates the model **over time**: trained at 2025-12-01, tested at 2026-03-01.
+
+### Trainer notes
+
+- Reference: **test AUC 0.72** for the model, **0.65** for recency alone; 1,504 customers, 33.8% churn at 2026-03-01.
+- The leakage test is the data-science version of "test first": inserting an order after `as_of` must change the label only. The classic error is `<=` instead of `<` on `as_of`.
+- If someone proposes a random train/test split, ask: "will the model be used on the past or on the future?"
+- Solution, explained in the sheet: [`solutions/src/retail_pipeline/churn_model.py`](../solutions/src/retail_pipeline/churn_model.py) (`train`, `evaluate`) and [`solutions/tests/test_churn_model.py`](../solutions/tests/test_churn_model.py).
+
+### Bonus for fast finishers: quality checks
+
+The former Exercise 3.2, now a bonus with its solution in the sheet: the 4 `TODO` functions of `quality.py` and the singular test reconciling payments with orders ([`solutions/src/retail_pipeline/quality.py`](../solutions/src/retail_pipeline/quality.py), [`solutions/dbt_project/tests/assert_payments_reconcile_with_orders.sql`](../solutions/dbt_project/tests/assert_payments_reconcile_with_orders.sql)).
+
+---
+
+## 2:15 — 6.1 Extending Claude Code: the toolbox (25 min)
 
 | Building block | What it is | Loaded when | RetailCo example |
 | --- | --- | --- | --- |
@@ -133,7 +151,7 @@ The old custom commands (`.claude/commands/*.md`) still work and are now merged 
 
 ---
 
-## 2:35 — 6.2 MCP and Data tools (25 min)
+## 2:40 — 6.2 MCP and Data tools (20 min)
 
 ### Demo: plugging in the dbt MCP server
 
@@ -165,13 +183,13 @@ Often-sufficient alternative: let Claude use the Snowflake CLI (`snow sql -q ...
 - MCP tool responses enter the context: limit queries that return thousands of rows (Claude Code warns above 10,000 tokens of MCP output).
 - Only install servers from known sources (official vendor, Anthropic directory, internal review).
 
-**Exercise 3.3 (15 min)**: plug in `dbt-mcp` and use it to produce the "model → tests → untested columns" matrix.
+Participants who want to try it: option D of Exercise 3.4 (the expected matrix is in the sheet's solution).
 
 ---
 
 ## 3:00 — 6.3 Skills, hooks and automation (40 min)
 
-### Skills demo (10 min)
+### Skills demo (5 min)
 
 Open [`.claude/skills/dbt-model/SKILL.md`](../.claude/skills/dbt-model/SKILL.md). Points to show:
 - the `description` (it is what triggers automatic loading);
@@ -179,9 +197,9 @@ Open [`.claude/skills/dbt-model/SKILL.md`](../.claude/skills/dbt-model/SKILL.md)
 - [`sql-review`](../.claude/skills/sql-review/SKILL.md): `disable-model-invocation: true` (only via `/sql-review`) and the injection of a `` !`git diff ...` `` command executed before Claude reads the skill;
 - [`data-quality-audit`](../.claude/skills/data-quality-audit/SKILL.md): `context: fork` + `agent: Explore` → runs in a read-only subagent, only the report comes back.
 
-Run `/data-quality-audit data/raw/orders.csv` and compare with the anomalies found by hand in 3.2.
+Run `/data-quality-audit data/raw/orders.csv` and compare with the "Business pitfalls" of the `CLAUDE.md` written in half-day 1.
 
-### Hooks demo (10 min)
+### Hooks demo (5 min)
 
 Open [`.claude/settings.json`](../.claude/settings.json) and the scripts in [`.claude/hooks/`](../.claude/hooks):
 
@@ -211,9 +229,11 @@ claude -p "run /data-quality-audit data/raw/orders.csv and write the report to r
 
 `dontAsk` + a tool allowlist = nothing else can run. Consultant use cases: daily quality report, dbt documentation updates, CI failure triage, automatic PR review (HD4).
 
-### Exercise 3.4 (15 min)
+### Exercise 3.4 (25 min) · common
 
-Choose one: write a `/explain-model <model>` skill that documents a dbt model (grain, lineage, tests, untested columns), **or** a `Stop` hook that runs `pytest -q` at the end of each Claude response and sends the failures back to it.
+Each participant picks one: **A** a `/explain-model <model>` skill, **B** a `Stop` hook that runs `pytest -q` and sends failures back, **C** a nightly `claude -p` script, **D** the dbt MCP server and the "model → tests → untested columns" matrix. Every option has a ready, explained answer in the sheet.
+
+Trainer note: for B, check that they handle `stop_hook_active`, or Claude can loop forever on red tests.
 
 ---
 

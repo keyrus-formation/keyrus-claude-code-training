@@ -85,7 +85,7 @@ FX_TO_EUR from src/retail_pipeline/config.py, future dates excluded), as a bar c
 with a segment filter. Then run it with streamlit run app/demo.py.
 ```
 
-Accept the edits and the `streamlit run` command; the page opens in the browser at http://localhost:8501 in one or two minutes. Comment live: Claude read the schema and the config on its own, wrote the file, ran it. Then ask the room: **"is the figure right?"** Nobody knows yet. That is the whole training: checking (half-day 3), making it reliable, and the participants who pick the app track in Exercise 2.3 will build a tested version of this. Reference: total revenue 5,737,254 EUR. Stop the app with `Ctrl+C` and delete `app/demo.py` (`!git clean -fd app` or just ask Claude).
+Accept the edits and the `streamlit run` command; the page opens in the browser at http://localhost:8501 in one or two minutes. Comment live: Claude read the schema and the config on its own, wrote the file, ran it. Then ask the room: **"is the figure right?"** Nobody knows yet. That is the whole training: everyone builds a version of this in Exercise 2.3, then tests it in Exercise 3.2. Reference: total revenue 5,737,254 EUR. Stop the app with `Ctrl+C` and delete `app/demo.py` (`!git clean -fd app` or just ask Claude).
 
 ### Trainer notes
 

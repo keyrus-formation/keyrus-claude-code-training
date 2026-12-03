@@ -12,7 +12,7 @@
 | 0:50 | 15 min | 7.2 Reusability and collaboration between consultants | Talk |
 | 1:05 | 35 min | 8. Security, governance, costs | Talk + demo |
 | 1:40 | 15 min | Break | |
-| 1:55 | 95 min | **Exercise 4.2 — End-to-end case study** (pairs) | Guided hands-on |
+| 1:55 | 95 min | **Exercise 4.2 — End-to-end case study** (pairs): dbt table, churn model, retention page | Guided hands-on |
 | 3:30 | 20 min | Presentations (3 pairs × 5 min) + debrief | Discussion |
 | 3:50 | 10 min | Quiz, feedback survey, closing | Individual |
 
@@ -160,20 +160,21 @@ On the Snowflake side, do not forget **the compute cost triggered by the agent**
 
 > RetailCo's sales leadership wants to **identify, every month, customers at risk of churning** in order to trigger a retention campaign.
 > A customer is "at risk" if they have placed no non-cancelled order for **more than 90 days** (**60 days** for VIPs), while having placed **at least 2 orders** in the preceding 12 months.
-> Deliverables: a dbt table the BI team can use, and — depending on the pair's track — a daily CSV export for the CRM (Customer Relationship Management) tool, a churn model, or a dashboard page, **with no personal data in clear text**.
+> Deliverables: a **dbt table** the BI team can use, a **churn model** that checks whether the 90-day rule is the right one, and a **retention page** in the sales dashboard, **with no personal data in clear text**.
 
-Pairs keep their Exercise 2.3 track (A data engineering, B data science, C front-end app). Milestones 1–3 and 5–6 are the same for everyone; only milestone 4 changes.
+Every pair does every milestone: the case study uses the three topics of the training, one after the other, on the same business question.
 
 ### Required steps and milestones
 
-| Milestone | Indicative time | Expected | Theme |
-| --- | --- | --- | --- |
-| 1. Scoping | 10 min | Questions to the "business" (the trainer), assumptions written in `docs/cas_pratique.md`: reference date, statuses retained, grain | 2 |
-| 2. Exploration and plan | 15 min | Plan Mode: existing models reused, new files, planned tests. Plan validated by the trainer | 2, 3 |
-| 3. dbt model | 25 min | `marts/mart_customers_at_risk.sql` + documented and tested YAML, `dbt build` green | 4, 5 |
-| 4. Track deliverable | 20 min | **A**: `export_at_risk.py` + pytest, pseudonymized email (hashing). **B**: `churn_model.py`, time-based validation, scores without PII. **C**: "Customers at risk" page in the dashboard + `AppTest` tests | 4, 5, 8 |
-| 5. Delivery | 15 min | Branch, `data-reviewer` review, PR with description, CI green | 7 |
-| 6. Cost review | 5 min | `/usage` readout for the session, one improvement to `CLAUDE.md` or one proposed skill | 6, 8 |
+| Milestone | Indicative time | Topic | Expected | Theme |
+| --- | --- | --- | --- | --- |
+| 1. Scoping | 10 min | common | Questions to the "business" (the trainer), assumptions written in `docs/cas_pratique.md`: reference date, statuses retained, grain | 2 |
+| 2. Plan | 5 min | common | Plan Mode: existing models reused, new files, planned tests. Plan validated by the trainer | 2, 3 |
+| 3. dbt table | 20 min | data engineering | `marts/mart_customers_at_risk.sql` + documented and tested YAML, `dbt build` green | 4, 5 |
+| 4. Model vs rule | 20 min | data science | `churn_model.py` `main()`: time-validated metrics, scores without PII, overlap with the rule | 4, 5, 8 |
+| 5. Retention page | 20 min | front-end | "Customers at risk" section in the dashboard + `AppTest` tests, no email on screen | 4, 5, 8 |
+| 6. Delivery | 10 min | common | Branch, `data-reviewer` review, PR with description, CI green | 7 |
+| 7. Cost review | 5 min | common | `/usage` readout for the session, one improvement to `CLAUDE.md` or one proposed skill | 6, 8 |
 
 (`docs/cas_pratique.md` is the file name used in the sample project, kept as-is; "cas pratique" means "case study".)
 
@@ -182,23 +183,20 @@ Pairs keep their Exercise 2.3 track (A data engineering, B data science, C front
 - Reference date: parameter `as_of_date`, default **2026-09-01** (the data stops at the end of August 2026);
 - orders taken into account: statuses `delivered`, `shipped`, `returned` (not `cancelled`); future dates are ignored;
 - "preceding 12 months" = the 365 days before `as_of_date`;
-- grain: one row per customer, **all** customers (with a boolean `is_at_risk`);
-- export: only at-risk customers, columns `customer_key` (SHA-256 of the normalized email), `segment`, `days_since_last_order`, `orders_last_12m`, `revenue_last_12m`; no name, no clear-text email.
+- grain: one row per customer, **all** customers (with a boolean `is_at_risk`).
 
 ### Evaluation grid
 
-See [annexes/evaluation.md](annexes/evaluation.md). Solutions: [`solutions/dbt_project/models/marts/mart_customers_at_risk.sql`](../solutions/dbt_project/models/marts/mart_customers_at_risk.sql) (all tracks); track A [`solutions/src/retail_pipeline/export_at_risk.py`](../solutions/src/retail_pipeline/export_at_risk.py); track B [`solutions/src/retail_pipeline/churn_model.py`](../solutions/src/retail_pipeline/churn_model.py); track C [`solutions/app/dashboard.py`](../solutions/app/dashboard.py).
+See [annexes/evaluation.md](annexes/evaluation.md). The explained solution of every milestone is at the end of Exercise 4.2 in the sheet. Files: [`solutions/dbt_project/models/marts/mart_customers_at_risk.sql`](../solutions/dbt_project/models/marts/mart_customers_at_risk.sql), [`solutions/src/retail_pipeline/churn_model.py`](../solutions/src/retail_pipeline/churn_model.py), [`solutions/app/dashboard.py`](../solutions/app/dashboard.py).
 
 ### Trainer notes
 
-- Reference result (solution, `as_of_date = 2026-09-01`): **525 at-risk customers** out of 2,000 (199 VIP, 152 B2B, 174 B2C);
-  **499 exported**, 26 being excluded for lack of an email. A gap of a few dozen usually comes from a different assumption (statuses, 365-day boundary).
+- **Milestone 3** reference (`as_of_date = 2026-09-01`): **525 at-risk customers** out of 2,000 (199 VIP, 152 B2B, 174 B2C). A gap of a few dozen usually comes from a different assumption (statuses, 365-day boundary). Pitfalls: forgetting the VIP threshold; counting cancelled orders; `current_date` (not reproducible); future dates giving a negative `days_since_last_order`.
 - Walk around the pairs at milestone 2: **refuse a plan without tests or an explicit grain**.
-- Frequent pitfalls: forgetting the VIP threshold; counting cancelled orders; using `current_date` (non-reproducible result); joining the uncorrected `fct_orders` (fan-out); exporting the email in clear text "just to test"; hashing without normalization (case, spaces); future dates that yield a negative `days_since_last_order`.
-- Track B reference (`python -m retail_pipeline.churn_model`): test AUC **0.72** at 2026-03-01 against **0.65** for recency alone, 1,504 active customers, 33.8% churn; final scores for the 1,347 customers active at 2026-08-24. Of the rule's 525 at-risk customers, 356 are still active and 243 of those are in the model's top 500. Good debate: the rule is explainable, the model ranks better; the business picks.
-- Track B pitfalls: a random split instead of a time split; refitting on a date whose 90-day outcome is not known yet; customer names or emails in the scores file.
-- Track C reference: the page shows **525** customers at risk and **763,798 EUR** of 12-month revenue at stake. Pitfalls: showing the `email` column because `select *` is easier; a page that crashes when the mart is missing.
-- If a pair finishes early: make the model incremental, or add a scheduled GitHub Action that produces the export (A), add a calibration plot (B), or a date picker for `as_of_date` (C).
+- **Milestone 4** reference (`python -m retail_pipeline.churn_model`): test AUC **0.72** at 2026-03-01 against **0.65** for recency alone; scores for the 1,347 customers active at 2026-08-24. Of the rule's 525 at-risk customers, 356 are still active and 243 of those are in the model's top 500. Good debate: the rule is explainable, the model ranks better; the business picks. Pitfalls: a random split; refitting on a date whose 90-day outcome is not known yet; names or emails in the scores file.
+- **Milestone 5** reference: **525** customers at risk and **763,798 EUR** of 12-month revenue at stake. Pitfalls: `select *` puts the email on screen; a page that crashes when the table is missing.
+- **Time**: milestones 3 to 5 reuse the work of half-days 2 and 3 (the dashboard, `build_dataset`, `train`). A pair that skipped those works from the solutions in the sheets.
+- If a pair finishes early: the CRM export bonus in the sheet (pseudonymised email: **499 exported**, 26 without an email), a scheduled GitHub Action, or a date picker for `as_of_date` in the page.
 
 ---
 

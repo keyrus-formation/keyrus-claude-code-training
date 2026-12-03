@@ -70,7 +70,7 @@ cd dbt_project; $env:DBT_PROFILES_DIR = "."; dbt build; cd ..
 Your prompt then starts with `(.venv)`. In every new PowerShell window, re-run the `Set-ExecutionPolicy` and `Activate.ps1` lines.
 If your IT policy still blocks activation, skip those two lines and prefix commands with `.venv\Scripts\`, e.g. `.venv\Scripts\python.exe -m pip install -e ".[dev,app,ds]"`.
 
-The names in brackets are optional groups of packages: `dev` = test, lint and dbt tools; `app` = Streamlit (front-end track); `ds` = scikit-learn (data-science track); `snowflake` = the Snowflake connectors.
+The names in brackets are optional groups of packages: `dev` = test, lint and dbt tools; `app` = Streamlit (the dashboard exercises); `ds` = scikit-learn (the churn model exercises); `snowflake` = the Snowflake connectors.
 
 `dbt build` must finish with **1 failing test** (`unique_fct_orders_order_id`): this is expected,
 it is the subject of an exercise. Useful tools: `jq` (used by the hooks), `uv` (dbt MCP server), `gh`.
@@ -103,7 +103,7 @@ These three lines prepare the project's settings file, then create the sample da
 | --- | --- |
 | `data/raw/` | Generated source CSVs (customers, orders, lines, payments, products) — write-protected |
 | `src/retail_pipeline/` | Python pipeline: extract → transform → quality → load |
-| `src/retail_pipeline/legacy_report.py` | Slow legacy report (optimisation exercise) |
+| `src/retail_pipeline/legacy_report.py` | Slow legacy report (Exercise 1.2 and the half-day 2 bonus) |
 | `sql/legacy/` | Legacy Snowflake query to migrate to dbt |
 | `dbt_project/` | Staging and marts models, DuckDB (`dev`) and Snowflake (`snowflake`) targets |
 | `tests/` | pytest tests (green… but incomplete) |
