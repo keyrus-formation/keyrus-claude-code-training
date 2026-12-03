@@ -115,13 +115,15 @@ Most common inaccuracies: "`fct_orders` has one row per order", "`/kpis` returns
 
 ## 1:00 — 3.2 Document the existing code (15 min, demo)
 
-Three levels of documentation, from most to least durable, with one example per part:
+Message: Claude can document code nobody documented, and each reader needs it where they already look. One example per part:
 
-| Level | Data engineering | Backend + front-end | Data science |
+| Reader, where they look | Data engineering | Backend + front-end | Data science |
 | --- | --- | --- | --- |
-| In the code | docstrings in `transform.py` | docstrings on the routes of `api.py` | comments on how the label is built in `legacy_churn.py` |
-| In the tool | `description` of models and columns in `_staging.yml` | FastAPI `summary`, `description`, `response_model`: they feed `/docs` and `/openapi.json` | a **model card**: purpose, population, label, features, validation, metrics, limits |
-| In the repository | `ARCHITECTURE.md` (exercise 2.1), `README` | the route table in `ARCHITECTURE.md` | `docs/model_card_legacy_churn.md` |
+| Next developer: the code | docstrings in `transform.py` | docstrings on the routes of `api.py` | comments on how the label is built in `legacy_churn.py` |
+| User of dbt or the API: the tool's own docs | `description` of models and columns in `_staging.yml` (dbt docs site) | FastAPI `summary`, `description`, `response_model`: they feed `/docs` and `/openapi.json` | none in RetailCo (would be a model registry entry) |
+| Newcomer: the repository | `ARCHITECTURE.md` (exercise 2.1), `README` | the route table in `ARCHITECTURE.md` | a **model card**, `docs/model_card_legacy_churn.md`: purpose, population, label, features, validation, metrics, limits |
+
+The point to land: generated docs describe what the code does, bugs included. The model card will say "AUC 1.0" and the `/kpis` docstring "sales KPIs" (next slide).
 
 Demo prompts (pick two live, show the third as a diff you prepared):
 
