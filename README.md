@@ -2,6 +2,14 @@
 
 A **4 half-day** training (a half-day is either a morning or an afternoon) on using Claude Code for Data projects (SQL, Python, dbt, Snowflake).
 
+The training runs on one sample project, **RetailCo**: a fictional retailer with deliberately messy sales data. It starts as a **data pipeline** (Python + dbt on DuckDB, Snowflake optional), and participants extend it with Claude Code in three directions:
+
+| Topic | What participants build | Where |
+| --- | --- | --- |
+| Data engineering | dbt models, pipeline bug fixes, the at-risk customers table | `src/retail_pipeline/`, `dbt_project/` |
+| Front-end | a Streamlit sales dashboard, then a retention page | `app/dashboard.py` |
+| Data science | a churn model validated over time, compared with a business rule | `src/retail_pipeline/churn_model.py` |
+
 | You are… | Start with |
 | --- | --- |
 | **Trainer** | [`docs/README.md`](docs/README.md): objectives, schedule, timed guide for each half-day, preparation, assessment |
@@ -104,9 +112,11 @@ These three lines prepare the project's settings file, then create the sample da
 | `data/raw/` | Generated source CSVs (customers, orders, lines, payments, products) — write-protected |
 | `src/retail_pipeline/` | Python pipeline: extract → transform → quality → load |
 | `src/retail_pipeline/legacy_report.py` | Slow legacy report (Exercise 1.2 and the half-day 2 bonus) |
+| `src/retail_pipeline/churn_model.py` | Churn model (scikit-learn) — **built during the training** (Exercises 2.4, 3.3, 4.2) |
 | `sql/legacy/` | Legacy Snowflake query to migrate to dbt |
 | `dbt_project/` | Staging and marts models, DuckDB (`dev`) and Snowflake (`snowflake`) targets |
 | `tests/` | pytest tests (green… but incomplete) |
+| `app/` | Streamlit sales dashboard — **built during the training** (Exercises 2.3, 3.2, 4.2) |
 | `.claude/` | Team-shared permissions, hooks, skills, subagent and rules |
 | `.mcp.json.example` | dbt and Snowflake MCP servers (copy to `.mcp.json`) |
 | `.github/workflows/` | CI (lint, tests, dbt) and Claude Code GitHub Actions integration |

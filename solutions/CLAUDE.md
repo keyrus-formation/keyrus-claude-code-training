@@ -13,6 +13,9 @@ Keyrus training project. Fictional sales data of a retailer (customers, orders, 
 - `src/retail_pipeline/`: extract (raw CSV, all text) → transform → quality → load (DuckDB/Snowflake)
 - `dbt_project/models/staging` (views: typing + deduplication) → `marts` (tables: business logic)
 - The "official" transformations live in dbt; Python is for ingestion and checks.
+- Front-end: Streamlit sales dashboard `app/dashboard.py`, reads `data/retail.duckdb` read-only (path from env `DUCKDB_PATH`), staging and marts only.
+- Data science: churn model `src/retail_pipeline/churn_model.py` (scikit-learn), features from `staging` strictly before the reference date, validated over time.
+- `app/` and `churn_model.py` are built during the training (half-days 2 to 4); they may not exist yet.
 
 ## Business pitfalls (IMPORTANT)
 - Source amounts come in two formats: `1234.50` and French `1 234,50` (space = thousands separator).
