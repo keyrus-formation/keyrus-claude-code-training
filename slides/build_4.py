@@ -229,16 +229,16 @@ s = slide("yellow", "The requirement: customers at risk of churning", "Monthly, 
 add_kpis(s, [("90 d", "without a non-cancelled order"), ("60 d", "threshold for VIP customers"),
              (">= 2", "orders in the preceding 12 months")], family="yellow")
 
-s = slide("yellow", "Two deliverables, one rule: no personal data", "No name, no clear-text email in the CRM export",
+s = slide("yellow", "Two deliverables per track, one rule: no personal data", "No name, no clear-text email in the CRM export",
           "The CRM export must not contain names or clear-text email. The key is a SHA-256 hash of the normalized email.")
-add_hub(s, "At-risk customers", [("dbt table", "mart_customers_at_risk, for BI"), ("Python export", "export_at_risk.py, daily CSV"),
+add_hub(s, "At-risk customers", [("dbt table", "mart_customers_at_risk, for BI"), ("Track deliverable", "CRM export, churn model or app page"),
                                  ("Privacy rule", "Hashed customer key only")],
         icons=["database", "file-text", "lock"], family="yellow")
 
 s = slide("yellow", "Exercise 4.2: six milestones in 95 minutes", "EXERCISE 4.2 - 95 min - pairs",
           "Indicative timings. Milestone 1 (10 min): questions to the 'business' (the trainer); assumptions written in docs/cas_pratique.md ('cas pratique' means case study; file name kept from the sample project): reference date, statuses retained, grain. Milestone 2 (15 min): Plan Mode; walk around the pairs and REFUSE a plan without tests or an explicit grain. Milestone 3 (25 min): dbt model + YAML, dbt build green (mart_customers_at_risk). Milestone 4 (20 min): Python export + pytest, pseudonymized email (export_at_risk.py). Milestone 5 (15 min): branch, data-reviewer review, PR with description, CI green. Milestone 6 (5 min): /usage readout and one CLAUDE.md improvement or skill proposal.")
 add_timeline(s, [("10 min", "1. Scoping", "Questions, assumptions"), ("15 min", "2. Plan", "Plan Mode, validated"),
-                 ("25 min", "3. dbt model", "Tested YAML, build green"), ("20 min", "4. Export", "pytest, hashed email"),
+                 ("25 min", "3. dbt model", "Tested YAML, build green"), ("20 min", "4. Your track", "Export, model or app"),
                  ("15 min", "5. Delivery", "Branch, review, PR, CI"), ("5 min", "6. Cost", "/usage, CLAUDE.md")],
              family="yellow")
 

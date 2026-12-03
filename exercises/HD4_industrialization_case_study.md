@@ -19,7 +19,9 @@ Starting from your Half-day 3 fixes branch:
 > RetailCo's sales leadership wants to identify, every month, **customers at risk of churning** in order to trigger a retention campaign.
 > A customer is "at risk" if they have placed no order for more than **90 days** (**60 days** for VIPs), while having placed
 > **at least 2 orders** in the preceding 12 months.
-> Deliverables: a dbt table the BI team can use, and a daily CSV export for the CRM tool **with no personal data in clear text**.
+> Deliverables: a dbt table the BI team can use, and — depending on your track — a CRM export, a churn model or a dashboard page, **with no personal data in clear text**.
+
+Pairs keep the track they picked in Exercise 2.3 (a pair can mix tracks: one builds the dbt table, the other milestone 4). Every track builds the same dbt table: the business rule lives in the warehouse.
 
 ### Milestones
 
@@ -28,18 +30,39 @@ Starting from your Half-day 3 fixes branch:
 | 1 | **Scoping** (10 min) — ask your questions to the business (the trainer) | `docs/cas_pratique.md`: assumptions, definitions, reference date, grain | |
 | 2 | **Exploration and plan** (15 min) — Plan Mode | Plan validated by the trainer: models reused, files created, tests | |
 | 3 | **dbt model** (25 min) | `marts/mart_customers_at_risk.sql` + YAML (grain, tests); `dbt build` green | |
-| 4 | **Python export** (20 min) | `src/retail_pipeline/export_at_risk.py` + tests; pseudonymized customer identifier | |
+| 4 | **Your track** (20 min) — see below | Code + tests; no name or email in clear text | |
 | 5 | **Delivery** (15 min) | Branch, `data-reviewer` review, PR described, CI green | |
 | 6 | **Review** (5 min) | `/usage` readout; one line added to `CLAUDE.md` or a skill proposed | |
 
 (`cas_pratique` in the file name means "case study"; the name is kept as-is in the sample project.)
 
+### Milestone 4 by track
+
+**A. Data engineering — daily CRM export.** `src/retail_pipeline/export_at_risk.py` + pytest tests: only at-risk customers, a pseudonymized customer key (SHA-256 of the normalized email) instead of the email, a CSV in `exports/`.
+
+**B. Data science — does a model beat the rule?** The 90-day rule is a guess. Extend your Half-day 2 dataset into `src/retail_pipeline/churn_model.py`:
+
+```text
+Train a scikit-learn Pipeline (StandardScaler + LogisticRegression) on the churn dataset
+at as_of 2025-12-01 and evaluate it on the dataset at as_of 2026-03-01 (time-based
+validation, never a random split). Report the test AUC of the model and of the
+recency-only baseline. Then refit on the latest date whose 90-day outcome is known
+(2026-05-26) and score the customers active at 2026-08-24. Write exports/churn_scores.csv
+with customer_id and churn_score only. Keep the Half-day 3 leakage test green.
+```
+
+Expected: model AUC about **0.72** against **0.65** for recency alone; churn rate in the test set about 34%. Then compare: how many of the mart's at-risk customers are in your top 500 scores?
+
+**C. Front-end app — a retention page.** Add a "Customers at risk" section to your Half-day 2 dashboard, reading `marts.mart_customers_at_risk`: number of at-risk customers by segment, the 12-month revenue at stake, and the list sorted by revenue. Show `customer_id`, never the email or the name. If the mart does not exist yet, the page must say so instead of crashing. Test both cases with `AppTest`.
+
+Expected at `as_of_date = 2026-09-01`: **525** at-risk customers (199 VIP, 152 B2B, 174 B2C).
+
 ### Requirements
 
 - The result must be **reproducible**: same input, same reference date → same output.
 - Cancelled orders and future dates must not skew the calculation.
-- No name or email in clear text in the export; no customer data displayed in full in the conversation.
-- Tests: at minimum `unique`/`not_null` on the key, a test of the business rule, and pytest tests for the export.
+- No name or email in clear text in the export, the scores or the app; no customer data displayed in full in the conversation.
+- Tests: at minimum `unique`/`not_null` on the key, a test of the business rule, and tests for your milestone 4 (pytest, or `AppTest` for the app).
 
 ### Presentation (5 min per pair)
 

@@ -10,7 +10,7 @@
 | 0:00 | 20 min | 5.1 Testing with an agent: "test first" | Talk |
 | 0:20 | 55 min | **Exercise 3.1** — The 4-bug hunt | Individual, group debrief |
 | 1:15 | 15 min | 5.2 Data quality and validating generated code | Talk |
-| 1:30 | 25 min | **Exercise 3.2** — Python + dbt quality checks | Hands-on |
+| 1:30 | 25 min | **Exercise 3.2** — Quality checks and tests for your track | Hands-on |
 | 1:55 | 15 min | Break | |
 | 2:10 | 25 min | 6.1 Extending Claude Code: the toolbox | Talk |
 | 2:35 | 25 min | 6.2 MCP and connections to Data tools | Demo + **Exercise 3.3** |
@@ -99,8 +99,14 @@ Checks that detect anomalies **in the source** (to be flagged, not silently fixe
 
 ## 1:30 — Exercise 3.2: quality checks (25 min)
 
-Complete `quality.py` (4 TODO functions) and add the missing dbt tests, including a singular test reconciling payments with orders.
-Solutions: [`solutions/src/retail_pipeline/quality.py`](../solutions/src/retail_pipeline/quality.py), [`solutions/dbt_project/tests/assert_payments_reconcile_with_orders.sql`](../solutions/dbt_project/tests/assert_payments_reconcile_with_orders.sql).
+Everyone runs the audit skill. Then each participant tests what they built in Exercise 2.3:
+
+- **Track A (data engineering)**: complete `quality.py` (4 TODO functions) and add the missing dbt tests, including a singular test reconciling payments with orders.
+  Solutions: [`solutions/src/retail_pipeline/quality.py`](../solutions/src/retail_pipeline/quality.py), [`solutions/dbt_project/tests/assert_payments_reconcile_with_orders.sql`](../solutions/dbt_project/tests/assert_payments_reconcile_with_orders.sql).
+- **Track B (data science)**: pytest tests of the churn dataset on a tiny in-memory DuckDB (active population, cancelled orders, exact recency, no leakage). Solution: [`solutions/tests/test_churn_model.py`](../solutions/tests/test_churn_model.py).
+- **Track C (front-end app)**: `streamlit.testing.v1.AppTest` tests on a tiny DuckDB file (FX conversion, cancelled and future orders excluded, filters, no email column). Solution: [`solutions/tests/test_dashboard.py`](../solutions/tests/test_dashboard.py).
+
+Trainer note: make the B and C participants show a test **failing** first (break the code on purpose), as in 3.1. For C, the fan-out fix from 3.1 is visible on screen: the revenue of an app built on `fct_orders` drops from 6,632,374 to 5,737,254 EUR.
 
 ---
 

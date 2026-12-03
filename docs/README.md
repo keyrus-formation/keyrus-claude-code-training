@@ -13,7 +13,7 @@ By the end of the training, each participant can:
 2. install, configure and drive Claude Code (permission modes, Plan Mode, context management);
 3. write effective instructions and maintain a useful project `CLAUDE.md`;
 4. explore and document an unfamiliar Data repository (architecture, lineage, dependencies) in under an hour;
-5. produce tested SQL, Python and dbt code with Claude Code, portable across DuckDB / Snowflake;
+5. produce tested SQL, Python and dbt code with Claude Code, portable across DuckDB / Snowflake, and, depending on their track, a tested churn model or a tested Streamlit app;
 6. detect and fix data bugs (fan-out, deduplication, formats) with a "test first" approach;
 7. extend Claude Code with MCPs (Model Context Protocol), Skills, hooks and subagents;
 8. integrate Claude Code into a Git / CI/CD (continuous integration / continuous delivery) flow with human review;
@@ -24,9 +24,11 @@ By the end of the training, each participant can:
 | Half-day | Themes | Running thread | File | Slides |
 | --- | --- | --- | --- | --- |
 | **1** — Getting started | 1. Fundamentals · 2. Prompting & context engineering | Installation, first contact with RetailCo, `/init`, writing the `CLAUDE.md`, Plan Mode | [01-half-day-1.md](01-half-day-1.md) | [1-fundamentals-prompting-context.pptx](../slides/1-fundamentals-prompting-context.pptx) |
-| **2** — Understand and produce | 3. Code exploration · 4. AI-assisted Data development | Repository mapping, migrating a Snowflake query to dbt, optimising a pandas script (90 s → 0.2 s) | [02-half-day-2.md](02-half-day-2.md) | [2-code-exploration-data-development.pptx](../slides/2-code-exploration-data-development.pptx) |
+| **2** — Understand and produce | 3. Code exploration · 4. AI-assisted Data development | Repository mapping, migrating a Snowflake query to dbt, then one of three tracks: optimising a pandas script (90 s → 0.2 s), churn features (data science) or a Streamlit sales dashboard (front-end app) | [02-half-day-2.md](02-half-day-2.md) | [2-code-exploration-data-development.pptx](../slides/2-code-exploration-data-development.pptx) |
 | **3** — Make it reliable and equipped | 5. Testing, debugging & quality · 6. Integrations & automation | Hunt for the 4 hidden bugs (≈ €570k of revenue lost), quality tests, dbt MCP, Skills, hooks | [03-half-day-3.md](03-half-day-3.md) | [3-testing-quality-integrations.pptx](../slides/3-testing-quality-integrations.pptx) |
-| **4** — Industrialise | 7. Delivery · 8. Security, governance, costs · 9. End-to-end case study | PR (pull request) reviewed by a subagent and by CI, "at-risk customers" case study in pairs | [04-half-day-4.md](04-half-day-4.md) | [4-delivery-security-costs-case-study.pptx](../slides/4-delivery-security-costs-case-study.pptx) |
+| **4** — Industrialise | 7. Delivery · 8. Security, governance, costs · 9. End-to-end case study | PR (pull request) reviewed by a subagent and by CI, "at-risk customers" case study in pairs: dbt table, then a CRM export, a churn model or a dashboard page | [04-half-day-4.md](04-half-day-4.md) | [4-delivery-security-costs-case-study.pptx](../slides/4-delivery-security-costs-case-study.pptx) |
+
+**Three tracks.** From Exercise 2.3 on, each participant picks a track and keeps it: **A. data engineering** (the original exercises), **B. data science** (churn model, scikit-learn) or **C. front-end app** (Streamlit). Same Claude Code skills in all three; only the output changes. Half-day 1 opens with a short Streamlit demo that shows all three are possible.
 
 Theme 9 (hands-on practice) is not concentrated in half-day 4: **each half-day devotes about 50% of its time to exercises** on RetailCo;
 half-day 4 ends with the end-to-end case study.

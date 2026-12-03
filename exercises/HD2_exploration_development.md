@@ -38,7 +38,19 @@ Question to ask yourselves at the end: is your full `dbt build` entirely green?
 
 ---
 
-## Exercise 2.3 — Optimise the legacy report (35 min)
+## Exercise 2.3 — Pick a track (35 min)
+
+Same skills in every track (plan, generate, check against a reference); pick the one closest to your job. You keep the same track in Exercise 3.2 (tests) and in the Half-day 4 case study.
+
+| Track | You build | Extra install |
+| --- | --- | --- |
+| **A. Data engineering** | A fast, identical rewrite of the legacy report | none |
+| **B. Data science** | Churn features, a label and a baseline | `pip install -e ".[ds]"` (scikit-learn) |
+| **C. Front-end app** | A Streamlit sales dashboard | `pip install -e ".[app]"` (Streamlit) |
+
+Already done if you installed with `pip install -e ".[dev,app,ds]"` as in the README. Otherwise, run it in the activated virtual environment.
+
+### Track A — Optimise the legacy report
 
 [`src/retail_pipeline/legacy_report.py`](../src/retail_pipeline/legacy_report.py) computes monthly revenue by category. It takes about 90 seconds.
 
@@ -52,6 +64,68 @@ Required method (give it to Claude):
 5. measure the gain.
 
 Underlying question: does the old report make a questionable business choice on orders that appear several times? Should it be reproduced or fixed? Who decides?
+
+### Track B — Churn features and a baseline
+
+The question from sales: *which active customers will stop buying?* Here you build the dataset and a first baseline. The model itself comes in the case study.
+
+Definitions (give them to Claude as they are):
+- reference date `as_of` = 2025-12-01;
+- a customer is **active** if they placed at least one non-cancelled order in the 180 days before `as_of`;
+- an active customer has **churned** (label = 1) if they place no non-cancelled order in the 90 days after `as_of`;
+- features use **only orders before `as_of`**: days since last order, orders in the last 90 days, orders in the 90 days before that, orders in the last 365 days, tenure (days since signup), segment.
+
+Ready-made prompt (start in Plan Mode, `Shift+Tab`):
+
+```text
+Read staging.stg_orders and staging.stg_customers in data/retail.duckdb (read only).
+Write src/retail_pipeline/churn_features.py with a function build_dataset(con, as_of)
+that returns one row per active customer, with the features and the churn label defined
+below. Then compute the AUC of a recency-only baseline (days since last order) with
+scikit-learn's roc_auc_score.
+<paste the four definitions above>
+Write a pytest test proving there is no leakage: adding an order after as_of must not
+change any feature, only the label. Use a tiny in-memory DuckDB fixture, not the warehouse.
+```
+
+What a good result looks like (check yours against it):
+
+| Check | Expected at 2025-12-01 |
+| --- | --- |
+| Active customers | 1,546 |
+| Churn rate | 33.1% |
+| Recency-only baseline AUC | 0.64 |
+| Leakage test | passes; it fails if a feature uses `<=` instead of `<` on `as_of` |
+
+Traps worth discussing: if a feature forgets the `< as_of` filter, the 2031 anomaly orders give some customers a negative recency; reading `data/raw/customers.csv` instead of `stg_customers` brings back the 40 duplicated customers, and their orders count twice; a random train/test split would mix past and future, so in the case study you validate over time.
+
+### Track C — A sales dashboard
+
+Sales leadership wants one page: revenue, orders, average basket, monthly revenue, filters by segment and channel.
+
+Ready-made prompt (start in Plan Mode):
+
+```text
+Write a Streamlit app app/dashboard.py on the local warehouse data/retail.duckdb.
+Open it read-only; the path comes from the env variable DUCKDB_PATH, default
+data/retail.duckdb. Use staging.stg_orders joined to staging.stg_customers (segment).
+Revenue = non-cancelled orders, converted to EUR with FX_TO_EUR from
+src/retail_pipeline/config.py (amount x rate), future-dated orders excluded.
+Show 3 KPIs (revenue EUR, orders, average basket), a monthly revenue bar chart,
+and sidebar filters by segment and channel. No customer names or emails on screen.
+```
+
+Run it: `streamlit run app/dashboard.py`. It opens in your browser at http://localhost:8501.
+
+What a good result looks like, with no filter:
+
+| KPI | Expected |
+| --- | --- |
+| Revenue (EUR) | 5,737,254 |
+| Orders | 18,095 |
+| Average basket (EUR) | 317.06 |
+
+If you get **6,632,374** and **20,878** orders, the app reads `marts.fct_orders`: you have just found the Half-day 3 fan-out bug. Note it and keep it for Half-day 3. Other traps: dividing by the FX rate instead of multiplying, and the CHF/USD orders left unconverted.
 
 ---
 

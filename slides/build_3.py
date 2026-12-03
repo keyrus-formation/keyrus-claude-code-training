@@ -233,7 +233,7 @@ add_flow(s, [("Tests", "Old pass, new one covers the change"), ("Scope", "Diff t
 
 # 15 Exercise 3.2
 s = content(B, "Complete the quality checks in Python and dbt",
-            "Exercise 3.2 (25 min): source anomalies are flagged, not deleted. Where and how do you flag them?",
+            "Exercise 3.2 (25 min): steps 2-3 are track A; track B tests its churn dataset, track C its app (AppTest).",
             "Exercise 3.2, 25 min. Complete quality.py (4 TODO functions) and add missing dbt tests, including a singular test reconciling "
             "payments with orders. Solutions: solutions/src/retail_pipeline/quality.py and "
             "solutions/dbt_project/tests/assert_payments_reconcile_with_orders.sql. In step 1, run /data-quality-audit and compare with what is known.")

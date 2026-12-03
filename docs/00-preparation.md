@@ -38,6 +38,7 @@
 
 - [ ] `claude --version` and read the changelog: has a command or shortcut changed? Adjust the slides/demos.
 - [ ] Clone the repository on a clean machine and run through the README end to end (≈ 10 min).
+- [ ] Rehearse the Half-day 1 Streamlit demo once (`streamlit run` opens a browser tab: check that it is allowed on the training machine and network).
   Expected result: `pytest` green (4 tests), `dbt build` with **exactly 1 failure** (`unique_fct_orders_order_id`).
 - [ ] Test the hooks: ask Claude to modify `.env` → it must be blocked.
 - [ ] Prepare a readable demo terminal: font ≥ 18 pt, light theme, `/statusline` showing the context.

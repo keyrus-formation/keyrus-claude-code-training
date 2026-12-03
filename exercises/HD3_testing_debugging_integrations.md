@@ -32,12 +32,40 @@ Keep this table up to date:
 
 ## Exercise 3.2 — Quality checks (25 min)
 
+Steps 1 and 4 are for everyone; step 2–3 depends on the track you picked in Exercise 2.3.
+
 1. Run `/data-quality-audit data/raw/orders.csv`. Compare with what you already know.
-2. Complete the 4 functions marked `TODO` in [`src/retail_pipeline/quality.py`](../src/retail_pipeline/quality.py), with their unit tests.
-3. On the dbt side, add:
+2. **Track A (data engineering)** — complete the 4 functions marked `TODO` in [`src/retail_pipeline/quality.py`](../src/retail_pipeline/quality.py), with their unit tests.
+3. **Track A** — on the dbt side, add:
    - a `relationships` test from `fct_orders.customer_id` to `stg_customers`;
    - a **singular test** `dbt_project/tests/assert_payments_reconcile_with_orders.sql` that checks that the amount paid in `fct_orders` equals the sum of the raw payments.
 4. Source anomalies (negative amounts, future dates, empty emails) must be **flagged**, not deleted. Where and how do you flag them?
+
+**Track B (data science)** — instead of steps 2–3, test your Half-day 2 dataset. Ready-made prompt:
+
+```text
+Add pytest tests for src/retail_pipeline/churn_features.py, on a tiny in-memory DuckDB
+fixture (3 customers, a handful of orders), never on data/retail.duckdb:
+- a customer with no order in the 180 days before as_of is not in the dataset;
+- a cancelled order after as_of does not count as activity: that customer has churned;
+- recency_days is exact for one hand-computed customer;
+- no leakage: adding an order after as_of changes the label only, never a feature.
+Show me each test failing first by breaking the code on purpose, then put it back.
+```
+
+Then ask: "what would happen if the model is retrained every month, but the label window is still open?" (the last 90 days have no label yet).
+
+**Track C (front-end app)** — instead of steps 2–3, test your dashboard with Streamlit's own test runner, with no browser. Ready-made prompt:
+
+```text
+Add pytest tests for app/dashboard.py with streamlit.testing.v1.AppTest.
+Build a tiny DuckDB file in tmp_path (2 customers, 4 orders: one in EUR, one in USD,
+one cancelled, one dated 2031) and point the app to it with monkeypatch.setenv("DUCKDB_PATH", ...).
+Check: revenue = 100 EUR + 100 USD x 0.92 = 192, orders = 2, the segment filter
+changes the KPIs, and no column named email is ever displayed.
+```
+
+If your HD2 app read `marts.fct_orders`, the revenue shows 6,632,374 instead of 5,737,254: once your team fixes the fan-out (Exercise 3.1), rerun the app and see it drop. Discuss: should a dashboard read a mart or staging?
 
 ---
 

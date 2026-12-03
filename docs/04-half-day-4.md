@@ -160,7 +160,9 @@ On the Snowflake side, do not forget **the compute cost triggered by the agent**
 
 > RetailCo's sales leadership wants to **identify, every month, customers at risk of churning** in order to trigger a retention campaign.
 > A customer is "at risk" if they have placed no non-cancelled order for **more than 90 days** (**60 days** for VIPs), while having placed **at least 2 orders** in the preceding 12 months.
-> Deliverables: a dbt table the BI team can use, and a daily CSV export for the CRM (Customer Relationship Management) tool **with no personal data in clear text**.
+> Deliverables: a dbt table the BI team can use, and — depending on the pair's track — a daily CSV export for the CRM (Customer Relationship Management) tool, a churn model, or a dashboard page, **with no personal data in clear text**.
+
+Pairs keep their Exercise 2.3 track (A data engineering, B data science, C front-end app). Milestones 1–3 and 5–6 are the same for everyone; only milestone 4 changes.
 
 ### Required steps and milestones
 
@@ -169,7 +171,7 @@ On the Snowflake side, do not forget **the compute cost triggered by the agent**
 | 1. Scoping | 10 min | Questions to the "business" (the trainer), assumptions written in `docs/cas_pratique.md`: reference date, statuses retained, grain | 2 |
 | 2. Exploration and plan | 15 min | Plan Mode: existing models reused, new files, planned tests. Plan validated by the trainer | 2, 3 |
 | 3. dbt model | 25 min | `marts/mart_customers_at_risk.sql` + documented and tested YAML, `dbt build` green | 4, 5 |
-| 4. Python export | 20 min | `src/retail_pipeline/export_at_risk.py` + pytest tests; pseudonymized email (hashing) | 4, 5, 8 |
+| 4. Track deliverable | 20 min | **A**: `export_at_risk.py` + pytest, pseudonymized email (hashing). **B**: `churn_model.py`, time-based validation, scores without PII. **C**: "Customers at risk" page in the dashboard + `AppTest` tests | 4, 5, 8 |
 | 5. Delivery | 15 min | Branch, `data-reviewer` review, PR with description, CI green | 7 |
 | 6. Cost review | 5 min | `/usage` readout for the session, one improvement to `CLAUDE.md` or one proposed skill | 6, 8 |
 
@@ -185,7 +187,7 @@ On the Snowflake side, do not forget **the compute cost triggered by the agent**
 
 ### Evaluation grid
 
-See [annexes/evaluation.md](annexes/evaluation.md). Solution: [`solutions/dbt_project/models/marts/mart_customers_at_risk.sql`](../solutions/dbt_project/models/marts/mart_customers_at_risk.sql) and [`solutions/src/retail_pipeline/export_at_risk.py`](../solutions/src/retail_pipeline/export_at_risk.py).
+See [annexes/evaluation.md](annexes/evaluation.md). Solutions: [`solutions/dbt_project/models/marts/mart_customers_at_risk.sql`](../solutions/dbt_project/models/marts/mart_customers_at_risk.sql) (all tracks); track A [`solutions/src/retail_pipeline/export_at_risk.py`](../solutions/src/retail_pipeline/export_at_risk.py); track B [`solutions/src/retail_pipeline/churn_model.py`](../solutions/src/retail_pipeline/churn_model.py); track C [`solutions/app/dashboard.py`](../solutions/app/dashboard.py).
 
 ### Trainer notes
 
@@ -193,7 +195,10 @@ See [annexes/evaluation.md](annexes/evaluation.md). Solution: [`solutions/dbt_pr
   **499 exported**, 26 being excluded for lack of an email. A gap of a few dozen usually comes from a different assumption (statuses, 365-day boundary).
 - Walk around the pairs at milestone 2: **refuse a plan without tests or an explicit grain**.
 - Frequent pitfalls: forgetting the VIP threshold; counting cancelled orders; using `current_date` (non-reproducible result); joining the uncorrected `fct_orders` (fan-out); exporting the email in clear text "just to test"; hashing without normalization (case, spaces); future dates that yield a negative `days_since_last_order`.
-- If a pair finishes early: make the model incremental, or add a scheduled GitHub Action that produces the export.
+- Track B reference (`python -m retail_pipeline.churn_model`): test AUC **0.72** at 2026-03-01 against **0.65** for recency alone, 1,504 active customers, 33.8% churn; final scores for the 1,347 customers active at 2026-08-24. Of the rule's 525 at-risk customers, 356 are still active and 243 of those are in the model's top 500. Good debate: the rule is explainable, the model ranks better; the business picks.
+- Track B pitfalls: a random split instead of a time split; refitting on a date whose 90-day outcome is not known yet; customer names or emails in the scores file.
+- Track C reference: the page shows **525** customers at risk and **763,798 EUR** of 12-month revenue at stake. Pitfalls: showing the `email` column because `select *` is easier; a page that crashes when the mart is missing.
+- If a pair finishes early: make the model incremental, or add a scheduled GitHub Action that produces the export (A), add a calibration plot (B), or a date picker for `as_of_date` (C).
 
 ---
 

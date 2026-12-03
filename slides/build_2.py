@@ -72,7 +72,7 @@ s = kdeck.add(prs, "Agenda_8_Items", title="Agenda: 4 hours, 3 exercises")
 kdeck.fill(s, {16: "Back to HD1 - 10 min", 17: "3.1 Explore a repository - 25 min",
                18: "Exercise 2.1 Map RetailCo - 35 min", 19: "3.2 Document the code - 15 min",
                20: "4.1 Generate SQL, Python, dbt - 30 min", 21: "Exercise 2.2 Migrate to dbt - 50 min",
-               22: "4.2 Optimise + Exercise 2.3 - 50 min", 23: "Wrap-up and HD3 preparation - 10 min"})
+               22: "4.2 Optimise + Exercise 2.3 (3 tracks) - 50 min", 23: "Wrap-up and HD3 preparation - 10 min"})
 s.notes_slide.notes_text_frame.text = (
     "Walk through the plan. Three exercises: 2.1 individual (35 min), 2.2 pairs (50 min), 2.3 individual (35 min). "
     "Detailed offsets: 0:00 Back to HD1 (10 min, discussion); 0:10 3.1 Explore an unfamiliar repository (25 min, talk + demo); "
@@ -311,7 +311,7 @@ with custom(s):
     arrow(s, 10.85, 4.0, 10.85, 4.9, dashed=True)
 
 # 25 Exercise 2.3
-s = slide("Title_Description_Red_Light", "Exercise 2.3: from 90 s to under one second", "Individual, 35 min, identical result",
+s = slide("Title_Description_Red_Light", "Exercise 2.3: pick a track (A: 90 s to under 1 s)", "Individual, 35 min · A legacy report · B churn features · C Streamlit app",
     "Individual, 35 min (3:15 to 3:50). src/retail_pipeline/legacy_report.py takes about 90 seconds on the training "
     "dataset. Goal: under one second, strictly identical result, typed and tested code. Warn them: run the old report "
     "only once and save its output, otherwise 90 s are lost on every comparison. A good reflex to have Claude spell out.")

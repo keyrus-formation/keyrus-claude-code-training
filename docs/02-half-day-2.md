@@ -15,7 +15,7 @@
 | 1:55 | 15 min | Break | |
 | 2:10 | 50 min | **Exercise 2.2** — Migrate a Snowflake query to a dbt model | Pairs |
 | 3:00 | 15 min | 4.2 Optimise existing code | Demo |
-| 3:15 | 35 min | **Exercise 2.3** — Optimise the legacy report | Individual |
+| 3:15 | 35 min | **Exercise 2.3** — Pick a track: optimise the legacy report, churn features, or a sales dashboard | Individual |
 | 3:50 | 10 min | Quiz, wrap-up and HD3 preparation | Individual + discussion |
 
 ---
@@ -154,16 +154,38 @@ The classic trap: the "optimised" version silently fixes a behaviour of the old 
 
 ---
 
-## 3:15 — Exercise 2.3: optimise the legacy report (35 min)
+## 3:15 — Exercise 2.3: pick a track (35 min)
+
+Each participant picks one of three tracks. All three train the same reflexes (Plan Mode, a ready-made prompt, checking the result against a known reference); only the output changes. Ask for a show of hands at the start, and check that the DS and App participants ran `pip install -e ".[ds]"` / `".[app]"` (already done if they used the install script). They keep their track in Exercise 3.2 and in the case study.
+
+| Track | Output | Reference result |
+| --- | --- | --- |
+| A. Data engineering | The legacy report, rewritten: under one second, strictly identical | 84 rows, zero difference |
+| B. Data science | Churn dataset at `as_of` 2025-12-01 + recency baseline + leakage test | 1,546 active customers, 33.1% churn, baseline AUC 0.64 |
+| C. Front-end app | Streamlit dashboard: 3 KPIs, monthly chart, segment/channel filters | 5,737,254 EUR, 18,095 orders, basket 317.06 |
+
+### Trainer notes — Track A (data engineering)
 
 [`src/retail_pipeline/legacy_report.py`](../src/retail_pipeline/legacy_report.py) takes about **90 seconds** on the training dataset.
 Goal: under one second, **strictly identical** result, typed and tested code.
 
-### Trainer notes
-
 - Warn them: run the old report only once and save its output (otherwise 90 s are lost on every comparison). A good reflex to have Claude spell out.
 - Subtle point: the legacy report takes the **first occurrence** of an order in the file (`iloc[0]`), not the most recent one. A "clean" version that deduplicates on `updated_at` gives different figures. Good discussion: reproduce first, fix afterwards, and say so.
 - Solution: [`solutions/src/retail_pipeline/monthly_report.py`](../solutions/src/retail_pipeline/monthly_report.py) (DuckDB, ≈ 0.2 s, zero difference on the 84 rows).
+
+### Trainer notes — Track B (data science)
+
+- The data has a real churn signal: customers order less and less in the months before they stop. Recency alone gives an AUC of 0.64; the full model in the case study reaches 0.72.
+- Insist on the leakage test before any model: it is the data-science equivalent of "test first". The classic error is `<=` instead of `<` on `as_of`.
+- If someone proposes a random train/test split, ask: "will the model be used on the past or on the future?" Time-based validation comes in the case study.
+- Reference: `build_dataset` in [`solutions/src/retail_pipeline/churn_model.py`](../solutions/src/retail_pipeline/churn_model.py) and [`solutions/tests/test_churn_model.py`](../solutions/tests/test_churn_model.py).
+
+### Trainer notes — Track C (front-end app)
+
+- The demo effect is immediate: `streamlit run app/dashboard.py` opens a working page in a minute or two. Use the remaining time for correctness, not looks.
+- Check the KPI against the reference. **6,632,374 EUR / 20,878 orders** means the app reads `marts.fct_orders`, which still has the fan-out bug: a perfect hook for Half-day 3. **5,785,943** means the FX rate is divided instead of multiplied; **5,758,767** means no conversion at all.
+- Ask: "where does the business rule live: in the app or in the warehouse?" (Filters in the app, business rules in dbt.)
+- Reference: [`solutions/app/dashboard.py`](../solutions/app/dashboard.py) and [`solutions/tests/test_dashboard.py`](../solutions/tests/test_dashboard.py).
 
 ---
 

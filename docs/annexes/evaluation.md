@@ -27,12 +27,14 @@ Answers: 1b · 2c · 3b · 4b · 5b · 6b · 7b · 8b · 9b · 10b (shuffle the 
 
 ## Case study grading grid (out of 20)
 
+The same grid for the three tracks (A data engineering, B data science, C front-end app); only the Tests and Privacy rows read differently.
+
 | Criterion | Points | Expected |
 | --- | --- | --- |
 | Scoping | 3 | Written assumptions (reference date, statuses, 365-day window, grain), business-relevant questions |
 | Plan | 2 | Plan Mode used, plan validated before implementation, tests planned |
 | dbt model correctness | 4 | VIP threshold, cancelled orders excluded, future dates ignored, reproducible result (no `current_date`), no fan-out |
-| Tests | 3 | `unique`/`not_null` key, business rule test, pytest tests for the export |
-| Privacy | 3 | Email pseudonymised after normalisation, no personal data in clear in the export or in the conversation |
+| Tests | 3 | `unique`/`not_null` key, business rule test, plus by track — **A**: pytest tests for the export; **B**: leakage test, metrics on a later date than training (time split); **C**: `AppTest` tests with a fixture database, including the "mart missing" case |
+| Privacy | 3 | No personal data in clear in the deliverable or in the conversation — **A**: email pseudonymised after normalisation; **B**: scores file with `customer_id` and score only; **C**: no email or name on screen, database opened read-only |
 | Delivery | 3 | Clean commits, independent review, PR described (including use of Claude), CI green |
 | Lessons learned | 2 | Cost recorded, concrete improvement to `CLAUDE.md` or a skill |

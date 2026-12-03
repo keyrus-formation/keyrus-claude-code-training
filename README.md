@@ -43,7 +43,7 @@ claude --version
 # 2. Project
 git clone https://github.com/keyrus-formation/keyrus-claude-code-training && cd keyrus-claude-code-training
 python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"            # + ".[snowflake]" if you use the Snowflake environment
+pip install -e ".[dev,app,ds]"     # + ",snowflake" inside the brackets if you use Snowflake
 cp .env.example .env
 
 # 3. Data + local warehouse
@@ -60,7 +60,7 @@ cd keyrus-claude-code-training
 python -m venv .venv
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass   # allows Activate.ps1 in this window only
 .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+pip install -e ".[dev,app,ds]"
 Copy-Item .env.example .env
 python scripts/generate_data.py
 python -m retail_pipeline.pipeline
@@ -68,7 +68,9 @@ cd dbt_project; $env:DBT_PROFILES_DIR = "."; dbt build; cd ..
 ```
 
 Your prompt then starts with `(.venv)`. In every new PowerShell window, re-run the `Set-ExecutionPolicy` and `Activate.ps1` lines.
-If your IT policy still blocks activation, skip those two lines and prefix commands with `.venv\Scripts\`, e.g. `.venv\Scripts\python.exe -m pip install -e ".[dev]"`.
+If your IT policy still blocks activation, skip those two lines and prefix commands with `.venv\Scripts\`, e.g. `.venv\Scripts\python.exe -m pip install -e ".[dev,app,ds]"`.
+
+The names in brackets are optional groups of packages: `dev` = test, lint and dbt tools; `app` = Streamlit (front-end track); `ds` = scikit-learn (data-science track); `snowflake` = the Snowflake connectors.
 
 `dbt build` must finish with **1 failing test** (`unique_fct_orders_order_id`): this is expected,
 it is the subject of an exercise. Useful tools: `jq` (used by the hooks), `uv` (dbt MCP server), `gh`.
@@ -109,7 +111,7 @@ These three lines prepare the project's settings file, then create the sample da
 | `.mcp.json.example` | dbt and Snowflake MCP servers (copy to `.mcp.json`) |
 | `.github/workflows/` | CI (lint, tests, dbt) and Claude Code GitHub Actions integration |
 | `exercises/` | Exercise sheets, per half-day |
-| `solutions/` | Solutions (hand out only at the end of the session) |
+| `solutions/` | Solutions (hand out only at the end of the session), including the Streamlit app (`solutions/app/`) and the churn model |
 | `docs/` | Trainer guide, cheat sheet, quiz, FAQ |
 | `slides/` | PowerPoint decks (one per half-day) and the scripts that generate them |
 | `snowflake/` | Script that creates the training Snowflake environment |

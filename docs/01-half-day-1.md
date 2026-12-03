@@ -58,27 +58,34 @@ Set the ground rules: 50% practice, one running project, we break things on purp
 
 **Where Claude Code is used**: terminal (the core of the training), VS Code and JetBrains extensions, desktop app, web (claude.ai/code), Slack, GitHub Actions / GitLab CI. Same engine, same configuration files.
 
-### Demo (10 min)
+### Demo (15 min)
 
 In the RetailCo repository, default mode, prompt projected on screen:
 
 ```text
-que fait ce projet ? donne-moi l'architecture en 5 lignes et la commande pour tout lancer
+what does this project do? give me the architecture in 5 lines and the command to run everything
 ```
-
-(French for: "what does this project do? give me the architecture in 5 lines and the command to run everything". The sample project and its data are French, so French prompts are fine.)
 
 Comment live: **Claude received nothing but the question**; it decides on its own to read the README and `pyproject.toml` and to list `src/`. Point out the tool calls displayed.
 
 Then:
 
 ```text
-lance les tests unitaires et dis-moi s'ils passent
+run the unit tests and tell me whether they pass
 ```
 
-(French for: "run the unit tests and tell me whether they pass".)
-
 Claude asks permission to run `pytest` (or not, if the project's `allow` rule covers it — a good opportunity to introduce the permissions section).
+
+**The wow moment (5 min): from a question to a working app.** Prerequisite: `pip install -e ".[app]"` done before the session (the install script does it), and the warehouse built.
+
+```text
+Build a one-page Streamlit app app/demo.py on data/retail.duckdb (open it read-only):
+monthly revenue in EUR (non-cancelled orders from staging.stg_orders, converted with
+FX_TO_EUR from src/retail_pipeline/config.py, future dates excluded), as a bar chart,
+with a segment filter. Then run it with streamlit run app/demo.py.
+```
+
+Accept the edits and the `streamlit run` command; the page opens in the browser at http://localhost:8501 in one or two minutes. Comment live: Claude read the schema and the config on its own, wrote the file, ran it. Then ask the room: **"is the figure right?"** Nobody knows yet. That is the whole training: checking (half-day 3), making it reliable, and the participants who pick the app track in Exercise 2.3 will build a tested version of this. Reference: total revenue 5,737,254 EUR. Stop the app with `Ctrl+C` and delete `app/demo.py` (`!git clean -fd app` or just ask Claude).
 
 ### Trainer notes
 
@@ -145,7 +152,7 @@ Open [`.claude/settings.json`](../.claude/settings.json) and read it with the ro
 
 Priority order of settings: **managed** (enforced by IT) > command line > `.claude/settings.local.json` (personal, not committed) > `.claude/settings.json` (team, committed) > `~/.claude/settings.json` (user).
 
-Live demonstration: `lis le fichier .env` ("read the .env file") → refused. This is the first building block of the security part (half-day 4).
+Live demonstration: `read the .env file` → refused. This is the first building block of the security part (half-day 4).
 
 ---
 
