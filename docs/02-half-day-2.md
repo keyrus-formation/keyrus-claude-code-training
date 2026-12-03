@@ -158,14 +158,17 @@ Key message: **generated documentation describes what the code does, not what it
 | **Verification** | `dbt build --select model+` | a `TestClient` test on a fixture DuckDB | AUC on a later date, next to a baseline |
 | **Small steps** | staging, then mart | the route, then its test, then the app | the dataset, then the baseline, then the model |
 
-### Corrected twice? Write it once in a rule file
+### Tell Claude a rule once, not every day
 
-Tell it as a story (slide "Corrected twice? Write it once in a rule file"):
-1. **Without a rule**: asked for a `/customers` route, Claude writes code that runs but builds SQL with an f-string (injection) and returns `select *` (name and email out). You correct it; tomorrow, in a new session, it does it again. Claude reads the code, not the team's habits.
-2. **Write it once**: `.claude/rules/api.md`, a short markdown file whose `paths:` header lists `api.py`, `app/**` and the API tests.
-3. **Loaded by itself**: Claude Code loads the rule only when Claude works on those files, so dbt rules don't clutter the context while it edits the API. It is in Git, so the whole team gets it. `CLAUDE.md`, loaded in every session, is for what applies everywhere.
+Tell it as a story (slide "Tell Claude a rule once, not every day"). RetailCo wants its revenue; some orders are cancelled (never paid). Everyone knows a cancelled order is not revenue; Claude doesn't, unless told.
+1. **Monday**: you ask for total revenue. Claude adds up every order, cancelled ones included (about €545k too much). You correct it.
+2. **Tuesday**: new session, revenue by month. Claude has forgotten Monday: same mistake, same correction.
+3. **Wednesday**: a colleague asks for revenue by customer. Same mistake, unnoticed: the wrong figure reaches the client report.
+4. **The fix**: write the rule once, in a small text file in the project: "Revenue = orders not cancelled, converted to euros." Claude reads it by itself whenever it works on revenue, for the whole team. Link: the API said €7.23M and the dashboard €5.74M; cancelled orders are part of that gap.
 
-Line to say: "every correction you give Claude twice belongs in a rule file: written once, loaded only where it applies, shared through Git". What each RetailCo rule file holds:
+One rule per part (bottom row): data, "an order appears twice in the file (delivered, then returned): keep its latest version"; app, "never show a customer's name or email"; model, "test on later dates, never on the past it learned from" (otherwise the legacy "AUC 1.0").
+
+Line to say: "corrected Claude twice on the same thing? Write it down once." If asked how it works: the files live in `.claude/rules/`; a `paths:` header lists the files a rule is about, so Claude Code loads it only when Claude works on them; `CLAUDE.md` is loaded in every session, for what applies everywhere. What each RetailCo rule file holds:
 
 | Stack | What to specify | Where in RetailCo |
 | --- | --- | --- |
