@@ -32,3 +32,6 @@ target-version = "py310"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 exclude = ["src/retail_pipeline/legacy_report.py", "src/retail_pipeline/legacy_churn.py"]
+
+[tool.ruff.lint.per-file-ignores]
+"showcase/*" = ["E501"]  # on-screen sentences and SQL read better unwrapped

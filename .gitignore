@@ -21,3 +21,6 @@ reports/
 # Office lock files
 ~$*
 churn_scores.csv
+
+# Showcase warehouse, rebuilt by showcase/build.py
+showcase/.build/

@@ -119,6 +119,7 @@ These three lines prepare the project's settings file, then create the sample da
 | `dbt_project/` | Staging and marts models, DuckDB (`dev`) and Snowflake (`snowflake`) targets |
 | `tests/` | pytest tests, green… but incomplete: 4 on the pipeline, 2 on the API, 2 on the legacy churn score |
 | `app/` | Streamlit sales dashboard — **built during the training** (Exercises 2.3, 3.2, 4.2) |
+| `showcase/` | The finished application, for the trainer's opening demo: `streamlit run showcase/app.py` (extras `app,ds,api`) builds its own warehouse with the solutions, serves the API on port 8765 and opens the dashboard and the retention page |
 | `.claude/` | Team-shared permissions, hooks, skills, subagent and rules |
 | `.mcp.json.example` | dbt and Snowflake MCP servers (copy to `.mcp.json`) |
 | `.github/workflows/` | CI (lint, tests, dbt) and Claude Code GitHub Actions integration |

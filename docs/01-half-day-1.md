@@ -25,7 +25,22 @@ The session start time is up to the organiser (e.g. 09:00 or 13:30); the plan be
 Round table, one sentence each: role (data engineer, data scientist, developer, analyst, architect), usual stack (SQL/dbt/Spark, pandas/scikit-learn, Python APIs/front-end…), current AI usage (none / ChatGPT / Copilot / Cursor / Claude Code).
 Note the "already users" profiles on the board: they will act as reference buddies.
 
-Present the running project in one sentence per part: RetailCo has a **data pipeline** (Python + dbt → DuckDB), a **backend and front-end** (FastAPI `api.py` for the CRM, a Streamlit dashboard built in Exercise 2.3) and a **data science** part (a legacy churn score, `legacy_churn.py`, and a churn model built in half-days 2 to 4). Every half-day gives each part about a third of the examples, demos and exercises.
+**The opening demo (5 min): what you will build.** Slide "What you will build in four half-days", then the finished application, running:
+
+```bash
+streamlit run showcase/app.py      # needs pip install -e ".[app,ds,api]"
+```
+
+Launch it before the session: the first launch takes about 30 seconds (`showcase/build.py` loads the raw files into its own `showcase/.build/retailco.duckdb`, runs `dbt build` with the solution models and trains the solution churn model). It never touches `data/retail.duckdb` or the shipped code participants work on. What runs:
+
+| Part | What you show | Where it comes from |
+| --- | --- | --- |
+| Front-end | **Sales dashboard** page: revenue €5.74M, orders, basket, monthly chart, segment and channel filters, the customers-at-risk section | `solutions/app/dashboard.py` |
+| Backend | the RetailCo API served for real on http://127.0.0.1:8765: open `/docs` from the sidebar and try `GET /customers/at-risk` | `solutions/src/retail_pipeline/api.py` |
+| Data engineering | the warehouse behind both: fixed `fct_orders`, `mart_customers_at_risk`, all dbt tests green | `dbt_project/` + `solutions/dbt_project/` |
+| Data science + case study | **Retention campaign** page: 525 customers at risk (€764k at stake), fetched live from the API, each with the churn model's score; AUC 0.72 vs 0.65 for recency alone; switch the segment to show the API call change | `solutions/src/retail_pipeline/churn_model.py`, `showcase/retention.py` |
+
+The story to tell: RetailCo's data flows through three layers, one per part of the training. **Data engineering** turns raw files into clean tables, **backend + front-end** serves them (an API for the CRM, a dashboard for sales), **data science** predicts who will leave. They feed each other: a bug in the tables becomes a wrong figure in the API and a wrong input for the model. Same lesson three times: something runs and looks right; their job is to build it with Claude Code and **prove every figure**. Every half-day gives each part about a third of the examples, demos and exercises.
 
 Set the ground rules: 50% practice, one running project, we break things on purpose, and we never work on real client data during the training.
 
